@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tra cứu bản quyền | Garment OS</title>
+<title>Tạm ngưng tra cứu bản quyền | Garment OS</title>
 <link rel="icon" href="../assets/garment-logo.png">
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#152238;background:#f5f7fa;font:16px/1.55 Inter,Arial,sans-serif}
-header,form,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{max-width:1080px;margin:auto;padding:24px 18px}
 a{color:#38516b;font-size:14px}
 header a{display:flex;align-items:center;text-decoration:none}
@@ -16,97 +16,17 @@ header b{margin-left:8px;font-size:22px;letter-spacing:-1px;color:#162236}
 main{width:min(640px,92%);margin:7vh auto;padding:clamp(20px,5vw,42px);background:white;border:1px solid #dce4ef;border-radius:20px;box-shadow:0 18px 55px #1622360b}
 small{color:#a53b06;font:bold 12px monospace;letter-spacing:2px}
 h1{margin:8px 0;font-size:clamp(27px,5vw,39px);letter-spacing:-.045em;line-height:1.25}
-p,dt{color:#536680;font-size:15px}
-label{display:block;font-size:14px;font-weight:bold;margin:26px 0 8px}
-input,button{padding:14px;border-radius:9px;font:inherit}
-input{flex:1;min-width:0;border:1px solid #bbcadd;background:#f8fafc}
-button{cursor:pointer;border:0;background:#ff771e;font-weight:bold;color:#171b25}
-button:disabled{opacity:.65}
-dl,nav{margin:24px 0 0;border-top:1px solid #dce4ef}
-dl div{display:grid;grid-template-columns:38% 1fr;gap:8px;padding:12px 0;border-bottom:1px solid #edf0f5}
-dd{margin:0;font-weight:bold;overflow-wrap:anywhere}
-nav{padding-top:18px;font-size:14px;color:#536680}
-#message:empty{margin:0}
-@media(max-width:520px){form{align-items:stretch;flex-direction:column}dl div{grid-template-columns:1fr;gap:2px}}
+p{color:#536680}
+.support{display:inline-block;background:#ff771e;padding:12px 18px;border-radius:9px;color:#152238;text-decoration:none;font-weight:bold}
 </style>
 </head>
 <body>
 <header><a href="../"><img src="../assets/garment-logo.png" width="36" height="36" alt=""><b>garmentos</b></a><a href="../">← Trang chủ</a></header>
 <main>
-<small>GARMENT OS / LICENSE</small>
-<h1>Tra cứu bản quyền</h1>
-<p>Dùng mã GOS- trên giấy xác nhận hoặc nhập mã G-OS- trong phần mềm kèm số điện thoại đã đăng ký.</p>
-<form style="display:grid;grid-template-columns:minmax(0,1fr)" autocomplete="off" novalidate>
-<label for="code">Mã tra cứu hoặc mã bản quyền</label>
-<input id="code" spellcheck="false" maxlength="64" placeholder="GOS-… hoặc G-OS-…">
-<div id="contact" hidden>
-<label for="phone" style="margin-top:0">Số điện thoại đã đăng ký</label>
-<input style="width:100%" type="tel" id="phone" maxlength="25" placeholder="09xx xxx xxx">
-</div>
-<button>Tra cứu →</button></form>
-<div aria-live="polite"><p id="message"></p><dl hidden></dl></div>
-<nav>Chưa có mã tra cứu? <a href="../#contact">Liên hệ hỗ trợ ↗</a></nav>
+<small>GARMENT OS</small>
+<h1>Tạm ngưng tra cứu bản quyền</h1>
+<p>Nếu cần kiểm tra thời hạn hoặc số máy được cấp phép, bạn hãy liên hệ đội ngũ Garment OS. Bạn không cần gửi khóa kích hoạt.</p>
+<a class="support" href="../#contact">Liên hệ hỗ trợ ↗</a>
 </main>
-<script src="../config.js"></script>
-<script>
-const form=document.querySelector('form'), input=form.querySelector('input');
-const message=document.querySelector('#message'), details=document.querySelector('dl');
-const phone=document.querySelector('#phone'), contact=document.querySelector('#contact');
-form.oninput=()=>{
-  details.hidden=true;
-  message.textContent='';
-  contact.hidden=!/^G-OS-/i.test(input.value.trim());
-  if(contact.hidden) phone.value='';
-};
-form.onsubmit=async event=>{
-  event.preventDefault();
-  details.hidden=true;
-  const code=input.value.trim().toUpperCase(), byPhone=code.startsWith('G-OS-');
-  contact.hidden=!byPhone;
-  const tel=phone.value.replace(/[\s().-]/g,'').replace(/^\+?84/,'0');
-  if(!(byPhone ? /^G-OS-[A-Z0-9-]{4,59}$/ : /^GOS-[A-F0-9]{32}$/).test(code)){
-    message.textContent='Vui lòng nhập đầy đủ mã GOS- hoặc G-OS-.';input.focus();return;
-  }
-  if(byPhone && !/^0\d{9}$/.test(tel)){
-    message.textContent='Nhập số điện thoại đăng ký gồm 10 chữ số hoặc dùng đầu +84.';phone.focus();return;
-  }
-  input.readOnly=phone.readOnly=form.querySelector('button').disabled=true;
-  message.textContent='Đang tra cứu…';
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),20000);
-  try{
-    const {url,publishableKey}=window.GOS_VERIFY || {};
-    const useSupabase=Boolean(url || publishableKey);
-    if(useSupabase && (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) ||
-      !publishableKey?.startsWith('sb_publishable_'))) throw Error();
-    if(byPhone && !useSupabase) throw Error();
-    const endpoint=useSupabase ? url.replace(/\/$/,'')+'/rest/v1/rpc/gos_verify'+(byPhone?'_phone':'') : window.SITE_CONFIG.googleSheetsEndpoint;
-    const response=await fetch(endpoint,{
-      method:'POST',credentials:'omit',signal:controller.signal,
-      headers:useSupabase ? {apikey:publishableKey,'Content-Type':'application/json'} : {},
-      body:JSON.stringify(byPhone ? {code,phone:tel} : useSupabase ? {code} : {type:'verify',code})
-    });
-    const data=await response.json();
-    if(data.limited){message.textContent='Bạn đã tra cứu nhiều lần. Vui lòng thử lại sau 5 phút.';return}
-    if(byPhone && response.status===404){message.textContent='Tính năng này chưa sẵn sàng. Bạn có thể dùng mã GOS- trên giấy xác nhận.';return}
-    if(!response.ok || data.ok!==true || typeof data.found!=='boolean') throw Error();
-    if(!data.found){message.textContent=byPhone?'Không tìm thấy giấy phép khớp với mã và số điện thoại.':'Không tìm thấy giấy phép. Bạn kiểm tra lại mã tra cứu nhé.';return}
-    if(byPhone){input.value='';phone.value='';contact.hidden=true}
-    details.replaceChildren();
-    for(const [label,key] of Object.entries({'Trạng thái':'status','Mã bản quyền':'id','Đơn vị được cấp':'owner','Sản phẩm':'products','Số thiết bị':'devices','Thời hạn':'expiry'})){
-      const row=document.createElement('div');
-      const dt=document.createElement('dt'),dd=document.createElement('dd');
-      dt.textContent=label;
-      dd.textContent=data[key];
-      if(key==='status') dd.style.color=data.status==='Còn hiệu lực'?'#007052':'#a53b06';
-      row.append(dt,dd);
-      details.append(row);
-    }
-    message.textContent='';
-    details.hidden=false;
-  }catch{message.textContent='Chưa thể kết nối hệ thống tra cứu. Vui lòng thử lại sau hoặc liên hệ hỗ trợ.'}
-  finally{clearTimeout(timer);input.readOnly=phone.readOnly=form.querySelector('button').disabled=false}
-};
-</script>
 </body>
 </html>
