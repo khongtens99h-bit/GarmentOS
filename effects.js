@@ -30,3 +30,17 @@
  document.addEventListener('click',e=>{if(e.target.closest('[data-ds-tab]'))animate(preview.querySelector('#ds-size-settings'),[{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:230,easing:'ease-out'});});
  document.querySelectorAll('.faq details').forEach(el=>el.addEventListener('toggle',()=>{if(el.open)animate(el.querySelector('p'),[{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});}));
 })();
+// Lower sections stay readable even during a fast swipe.
+(()=>{
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const reveal=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(!entry.isIntersecting)continue;
+      const el=entry.target;
+      reveal.unobserve(el);
+      el.animate([{opacity:.65,translate:'0 8px'},{opacity:1,translate:'0 0'}],
+        {duration:520,easing:'ease-out'});
+    }
+  });
+  document.querySelectorAll('main > section:not(.hero):not(#ecosystem) > *,footer').forEach(el=>reveal.observe(el));
+})();

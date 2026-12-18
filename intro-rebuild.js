@@ -5,10 +5,11 @@
   if (reduced.matches) return;
   const $ = selector => [...document.querySelectorAll(selector)];
   function start() {
-    const hero=document.querySelector('main > .hero');
+    const introEnd=document.querySelector('#ecosystem');
     const selectors=['header .brand','header nav','header .nav-actions',
       '.hero .hero-top','.hero .hero-copy h1','.hero .hero-description',
-      '.hero .hero-actions','.hero .showcase','.hero .metrics','.hero .metric-note'];
+      '.hero .hero-actions','.hero .showcase','.hero .metrics','.hero .metric-note',
+      '#ecosystem .section-heading','#ecosystem .workflow-card'];
     const elements = [...new Set(selectors.flatMap($))].filter(el => {
       const r = el.getBoundingClientRect();
       return r.width > 12 && r.height > 8;
@@ -63,7 +64,7 @@
       tail.selectNodeContents(heading);
       hidden.add(tail);
       const begin=performance.now();
-      const duration=Math.min(850,points.length*22);
+      const duration=Math.min(1000,points.length*26);
       let previous=0;
       function tick(now){
         if(finished || !heading.isConnected || now>=begin+duration){
@@ -200,16 +201,26 @@
       box.innerHTML=`<span>${el.matches('h1,h2,h3,p')?'TYPE':el.id==='product-preview'?'MEDIA':'FRAME'} ${String(index+1).padStart(2,'0')}</span><i></i>`;
       wake();
       const guide=document.createElement('div');
-      const revealDelay=mobileMotion?140:400;
+      const source=el.matches('.workflow-card') && el.previousElementSibling;
+      const copy=source && seen.has(source) && visibleRect(source);
+      const revealDelay=copy ? (mobileMotion?340:580) : (mobileMotion?165:460);
+      if(copy){
+        const ghost=source.cloneNode(true);
+        ghost.removeAttribute('data-build-wait');
+        ghost.inert=true;
+        Object.assign(ghost.style,{position:'absolute',inset:'0',width:'100%',height:'100%',opacity:'.75'});
+        box.replaceChildren(ghost);
+        box.className='build-drag';
+        const delta=source.getBoundingClientRect();
+        const x=Math.max(-80,Math.min(80,delta.left-r.x));
+        const y=Math.max(-36,Math.min(36,delta.top-r.y));
+        box.animate([{transform:`translate(${x}px,${y}px) scale(.96)`,opacity:0},
+          {opacity:.85,offset:.45},{transform:'none',opacity:0}],
+          {duration:revealDelay,fill:'both',easing:'ease-out'});
+      }
       setTimeout(()=>{
         if(finished)return;
-        if(!ready(el)){
-          seen.delete(el);
-          box.remove();
-          guide.remove();
-          schedule();
-          return;
-        }
+        if(copy)box.remove();
         observer.unobserve(el);
         candidates.delete(el);
         el.removeAttribute('data-build-wait');
@@ -222,15 +233,16 @@
       grid.append(box);
       guide.className='intro-build-guide';guide.style.top=`${r.y}px`;guides.append(guide);
       cursor.style.left=`${r.x}px`;cursor.style.top=`${r.y}px`;
-      requestAnimationFrame(()=>{box.classList.add('is-drawn');cursor.style.left=`${Math.min(innerWidth-26,r.x+r.w)}px`;cursor.style.top=`${Math.min(innerHeight-26,r.y+r.h)}px`;});
-      sound('box');
+      requestAnimationFrame(()=>{if(!copy)box.classList.add('is-drawn');cursor.style.left=`${Math.min(innerWidth-26,r.x+r.w)}px`;cursor.style.top=`${Math.min(innerHeight-26,r.y+r.h)}px`;});
+      sound(copy?'copy':'box');
 
       setTimeout(()=>{box.classList.add('is-complete');guide.remove();},isText?1150:480);
       setTimeout(()=>box.remove(),isText?1550:1000);
     }
     // Enter the reading area before drawing. Tall panels only need their upper part.
     const candidates=new Set();
-    let settle, batch=0;
+    let frame=0;
+    const pending=new Set();
     function ready(el){
       const r=el.getBoundingClientRect();
       const top=el.closest('header') ? 0 : Math.min(80,innerHeight*.15);
@@ -241,17 +253,21 @@
         (atBottom || r.top<=innerHeight*(mobileMotion?.92:.78));
     }
     function schedule(){
-      if(finished)return;
-      const id=++batch;
-      clearTimeout(settle);
-      settle=setTimeout(()=>{
+      if(finished||frame)return;
+      frame=requestAnimationFrame(()=>{
+        frame=0;
         if(finished)return;
-        const queue=[...candidates].filter(el=>!seen.has(el)&&ready(el))
+        const queue=[...candidates].filter(el=>!seen.has(el)&&!pending.has(el)&&ready(el))
           .sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
-        queue.forEach((el,i)=>later(()=>{
-          if(id===batch && candidates.has(el) && ready(el))build(el,elements.indexOf(el));
-        },Math.min(i*(mobileMotion?45:95),mobileMotion?240:570)));
-      },mobileMotion?35:80);
+        queue.forEach((el,i)=>{
+          pending.add(el);
+          const step=el.matches('.workflow-card')&&!mobileMotion?260:mobileMotion?55:110;
+          later(()=>{
+            pending.delete(el);
+            if(!finished && visibleRect(el))build(el,elements.indexOf(el));
+          },Math.min(i*step,mobileMotion?250:800));
+        });
+      });
     }
     const observer=new IntersectionObserver(entries=>{
       for(const {target,isIntersecting} of entries){
@@ -267,7 +283,7 @@
     root.classList.replace('build-boot','build-running');
     function onScroll(){
       if(finished)return;
-      if(!hero || hero.getBoundingClientRect().bottom<=80){done();return;}
+      if(!introEnd || introEnd.getBoundingClientRect().bottom<=80){done();return;}
       wake();
       schedule();
     }
