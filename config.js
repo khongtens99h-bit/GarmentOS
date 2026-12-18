@@ -68,3 +68,8 @@ window.SITE_CONFIG = {
   leadEndpoint: null
 };
 
+// Bật sau khi cài scripts/verify-supabase.sql. Chỉ dùng sb_publishable_.
+window.GOS_VERIFY = {
+  url: 'https://wvtopnbxwuwgydiljssu.supabase.co',
+  publishableKey: 'sb_publishable_52dbtvoGA92qnJZODF29sg__1pQHU9X'
+};

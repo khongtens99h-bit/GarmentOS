@@ -54,9 +54,16 @@ form.onsubmit=async event=>{
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),20000);
   try{
-    const response=await fetch(window.SITE_CONFIG.googleSheetsEndpoint,{
+    const {url,publishableKey}=window.GOS_VERIFY || {};
+    const useSupabase=Boolean(url || publishableKey);
+    if(useSupabase && (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) ||
+      !publishableKey?.startsWith('sb_publishable_'))) throw Error();
+    const endpoint=useSupabase ? url.replace(/\/$/,'')+'/rest/v1/rpc/gos_verify' : window.SITE_CONFIG.googleSheetsEndpoint;
+    const code=input.value.toUpperCase();
+    const response=await fetch(endpoint,{
       method:'POST',credentials:'omit',signal:controller.signal,
-      body:JSON.stringify({type:'verify',code:input.value.toUpperCase()})
+      headers:useSupabase ? {apikey:publishableKey,'Content-Type':'application/json'} : {},
+      body:JSON.stringify(useSupabase ? {code} : {type:'verify',code})
     });
     const data=await response.json();
     if(!response.ok || data.ok!==true || typeof data.found!=='boolean') throw Error();
