@@ -1,0 +1,9 @@
+{
+  "name": "garment-os",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "check": "node --check config.js && node --check catalog.js && node --check launcher-preview.js && node --check showcase-screens.js && node --check app.js && node --check effects.js && node --check showcase-autoplay.js && node --check server.cjs && node --check tool-videos.js && node --check trial.js && node --check intro-rebuild.js"
+  }
+}
