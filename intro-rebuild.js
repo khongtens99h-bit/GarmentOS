@@ -346,7 +346,12 @@
       const marks=box.querySelectorAll(':scope > span,:scope > i');
       marks.forEach(mark=>mark.hidden=true);
       grid.append(box);
-      const approach=mobileMotion?65:165;
+      const fromRight=r.x+r.w/2>innerWidth/2;
+      const entryX=fromRight ? innerWidth+24 : -100;
+      const entryY=Math.min(innerHeight-24,r.y+(mobileMotion?28:60));
+      const travel=mobileMotion?165:390;
+      const approach=travel+(mobileMotion?35:80);
+      hand.style.opacity=0;
       const drag=mobileMotion?175:440;
       const start=performance.now();
       let pressed=false;
@@ -358,9 +363,13 @@
         box.style.top=bounds.y+'px';
         const elapsed=now-start;
         if(elapsed<approach){
-          const t=Math.max(0,elapsed/approach);
-          hand.style.opacity=Math.min(1,t*3);
-          hand.style.transform='translate('+(-18*(1-t)**2)+'px,'+(13*(1-t)**2)+'px) scale('+(1-.14*t)+')';
+          const t=Math.min(1,Math.max(0,elapsed/travel));
+          const remaining=(1-t)**2;
+          const x=(entryX-bounds.x)*remaining;
+          const y=(entryY-bounds.y)*remaining;
+          const press=Math.max(0,(elapsed-travel)/(approach-travel));
+          hand.style.opacity=1;
+          hand.style.transform='translate('+x+'px,'+y+'px) scale('+(1-.14*press)+')';
         }else{
           if(!pressed){
             pressed=true;
@@ -420,7 +429,7 @@
           const order=card?[...el.parentElement.children].indexOf(el):0;
           const firstCard=card ? queue.indexOf(el.parentElement.firstElementChild) : -1;
           const delay=firstCard>=0
-            ? stagger(firstCard)+(mobileMotion?[0,270,810]:[0,660,1760])[order]
+            ? stagger(firstCard)+(mobileMotion?[0,410,950]:[0,960,2060])[order]
             : stagger(i);
           later(()=>{
             pending.delete(el);
