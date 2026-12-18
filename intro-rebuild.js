@@ -187,6 +187,47 @@
       setTimeout(clear,end);
     }
     const stopCells=new Set();
+    function animateHeader(el) {
+      const animations=[], copies=[];
+      const logo=el.querySelector('.brand-logo');
+      if(logo) animations.push(logo.animate([
+        {scale:'.32',opacity:0},{scale:'1.09',opacity:1,offset:.72},{scale:'1'}
+      ],{duration:680,easing:'ease-out'}));
+      else {
+        const links=[...el.querySelectorAll('a')];
+        const rects=links.map(link=>link.getBoundingClientRect());
+        links.forEach((link,i)=>{
+          const prev=rects[i-1], rect=rects[i];
+          const dx=prev ? prev.left-rect.left+(prev.width-rect.width)/2 : 0;
+          const timing={duration:430,delay:i*225,fill:'backwards',easing:'cubic-bezier(.22,.7,.28,1)'};
+          if(prev){
+            const copy=document.createElement('span');
+            copy.textContent=links[i-1].textContent;
+            copy.setAttribute('aria-hidden','true');
+            copy.style.cssText='position:fixed;pointer-events:none;white-space:nowrap;left:'+prev.left+'px;top:'+prev.top+'px;font:'+getComputedStyle(link).font;
+            document.body.append(copy);
+            copies.push(copy);
+            animations.push(copy.animate([
+              {opacity:0},{opacity:.58,offset:.16},{opacity:0,translate:(-dx*.72)+'px 0'}
+            ],{...timing,duration:290,fill:'both'}));
+          }
+          animations.push(link.animate([
+            {opacity:0,translate:(dx*.55)+'px 0',scale:'.92'},
+            {opacity:0,offset:.16},{opacity:1,translate:'0px 0',scale:'1'}
+          ],timing));
+        });
+      }
+      const clear=()=>{
+        animations.forEach(a=>a.cancel());
+        copies.forEach(c=>c.remove());
+        stopCells.delete(clear);
+        window.removeEventListener('resize',clear);
+      };
+      stopCells.add(clear);
+      window.addEventListener('resize',clear);
+      Promise.allSettled(animations.map(a=>a.finished)).then(clear);
+    }
+
     function build(el,index) {
       if(finished||seen.has(el))return;
       const r=visibleRect(el);
@@ -257,6 +298,10 @@
       later(()=>{
         if(finished)return;
         reveal();
+        if(el.matches('header .brand, header nav')){
+          animateHeader(el);
+          return;
+        }
         drawCells(el);
         if(heading)typeHeading(heading);
         else el.animate([{opacity:.5,scale:'.99'},{opacity:1,scale:'1'}],{duration:260,easing:'ease-out'});
