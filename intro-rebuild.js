@@ -206,13 +206,13 @@
       else {
         const links=[...el.querySelectorAll('a')];
         const rects=links.map(link=>link.getBoundingClientRect());
+        const prev=rects[0];
+        const timing={duration:1500,fill:'backwards'};
         links.forEach((link,i)=>{
-          const prev=i ? rects[0] : null, rect=rects[i];
-          const dx=prev ? prev.left-rect.left+(prev.width-rect.width)/2 : 0;
-          const timing={duration:1400,fill:'backwards'};
-          if(prev){
+          const rect=rects[i];
+          const dx=prev.left-rect.left+(prev.width-rect.width)/2;
             const copy=document.createElement('span');
-            copy.textContent=links[0].textContent;
+            copy.textContent='text';
             copy.setAttribute('aria-hidden','true');
             const style=getComputedStyle(links[0]);
             copy.style.cssText=`position:fixed;z-index:2147483646;pointer-events:none;white-space:nowrap;left:${prev.left}px;top:${prev.top}px;width:${prev.width}px;height:${prev.height}px;display:grid;place-items:center;font:${style.font};color:${style.color};letter-spacing:${style.letterSpacing}`;
@@ -220,19 +220,16 @@
             copies.push(copy);
             animations.push(copy.animate([
               {opacity:0,translate:'0px 0'},
-              {opacity:0,translate:'0px 0',offset:.12,easing:'ease-in-out'},
+              {opacity:i ? 0 : 1,translate:'0px 0',offset:.16,easing:'ease-in-out'},
               {opacity:1,offset:.44},
               {opacity:1,translate:-dx+'px 0',offset:.64},
               {opacity:1,translate:-dx+'px 0',offset:.8},
               {opacity:0,translate:-dx+'px 0',offset:.84},
               {opacity:0,translate:-dx+'px 0'}
             ],{...timing,fill:'both'}));
-            copy.style.scale=String(Math.min(1,(rect.width+6)/prev.width));
-            copy.style.transformOrigin='center';
-          }
           animations.push(link.animate([
-            {opacity:0},{opacity:0,offset:i ? .84 : 0},{opacity:1}
-          ],i?timing:{...timing,duration:160}));
+            {opacity:0},{opacity:0,offset:.84},{opacity:1}
+          ],timing));
         });
       }
       const clear=()=>{
