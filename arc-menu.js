@@ -39,7 +39,18 @@
   };
   toggle.addEventListener('click', toggleMenu);
   links.forEach(link => {
-    link.addEventListener('click', () => setOpen(false));
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const section = link.hash && document.getElementById(link.hash.slice(1));
+      setOpen(false);
+      if (!section) return;
+      event.preventDefault();
+      document.querySelector('.intro-skip')?.click();
+      requestAnimationFrame(() => {
+        if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+        section.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+    });
   });
   theme.addEventListener('click', () => { document.querySelector('#theme-toggle')?.click(); syncTheme(); });
   document.querySelector('#theme-toggle')?.addEventListener('click', syncTheme);
