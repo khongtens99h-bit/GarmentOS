@@ -80,7 +80,7 @@
       }
       requestAnimationFrame(tick);
     }
-    let timers = [], finished = false, soundOn = false, audioContext;
+    let timers = [], finished = false, soundOn = true, audioContext;
     const later = (fn,ms) => {const id=setTimeout(fn,ms);timers.push(id);};
     const keys=[];
     let lastKey=-1;
@@ -105,9 +105,9 @@
             pcm[start+i]+=level*(1-Math.exp(-t/.00035))*(click+.68*body*Math.exp(-t/decay));
           }
         }
-        hit(0,.055,1150+variant*48,.003);
-        hit(.005,.105,310+variant*21,.011);
-        hit(.048+variant*.004,.044,765+variant*39,.006);
+        hit(0,.083,1150+variant*48,.003);
+        hit(.005,.12,310+variant*21,.011);
+        hit(.048+variant*.004,.074,765+variant*39,.006);
         keys[variant]=buffer;
       }
       const source=ctx.createBufferSource();
@@ -135,17 +135,40 @@
         oscillator.start(now);oscillator.stop(now+.1);
       }catch{}
     }
-    overlay.querySelector('.intro-sound').addEventListener('click',async e=>{
-      const button=e.currentTarget;
-      soundOn=!soundOn;
-      if(soundOn){audioContext ||= new (window.AudioContext || window.webkitAudioContext)();await audioContext.resume();sound('copy');}
+    const button=overlay.querySelector('.intro-sound');
+    const gestures=new AbortController();
+    function updateSound(){
       button.textContent=soundOn?'♫':'♪';
+      button.setAttribute('aria-pressed',String(soundOn));
       button.setAttribute('aria-label',soundOn?'Tắt âm thanh hiệu ứng':'Bật âm thanh hiệu ứng');
       button.title=soundOn?'Tắt âm thanh':'Bật âm thanh';
+    }
+    async function enableAudio(){
+      if(finished || !soundOn || audioContext?.state==='running')return;
+      try{
+        audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+        await audioContext.resume();
+        if(!finished && soundOn)sound('type');
+      }catch{}
+    }
+    updateSound();
+    for(const event of ['pointerdown','touchend','keydown','click']){
+      window.addEventListener(event,e=>{
+        if(!overlay.contains(e.target) && e.key!=='Escape')enableAudio();
+      },{signal:gestures.signal,passive:true});
+    }
+    button.addEventListener('click',()=>{
+      soundOn=!soundOn;
+      updateSound();
+      if(soundOn){
+        if(audioContext?.state==='running')sound('type');
+        else enableAudio();
+      }
     });
     function done() {
       if (finished) return;
       finished = true;
+      gestures.abort();
       stopCells.forEach(clear=>clear());
       observer.disconnect();
       root.classList.remove('build-running');
