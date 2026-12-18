@@ -50,7 +50,7 @@
       idle=setTimeout(()=>grid.classList.add('is-idle'),950);
     }
     // Keep original glyphs, wrapping and inline styles in the layout.
-    function typeHeading(heading){
+    function typeHeading(heading,delay=0,letterMs=31){
       if(!hidden || !heading || !Intl.Segmenter)return;
       const walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT);
       const points=[];
@@ -63,8 +63,8 @@
       const tail=document.createRange();
       tail.selectNodeContents(heading);
       hidden.add(tail);
-      const begin=performance.now();
-      const duration=Math.min(1200,points.length*31);
+      const begin=performance.now()+delay;
+      const duration=Math.min(1200,points.length*letterMs);
       let previous=0;
       function tick(now){
         if(finished || !heading.isConnected || now>=begin+duration){
@@ -191,6 +191,7 @@
       const animations=[], copies=[];
       const logo=el.querySelector('.brand-logo');
       if(logo) {
+        typeHeading(logo.nextElementSibling,mobileMotion?240:420,48);
         const {left,top,width,height}=logo.getBoundingClientRect();
         const frame=document.createElement('div');
         frame.setAttribute('aria-hidden','true');
