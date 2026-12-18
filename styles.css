@@ -645,3 +645,5 @@ html:not(.light-theme) .showcase .lp-intro-steps span{background:#131e2b;border-
 html:not(.light-theme) .showcase .lp-intro-steps em{color:#ffb478}
 html:not(.light-theme) .showcase .lp-intro-benefit{background:#30261f;color:#eadacc}
 html:not(.light-theme) .showcase .lp-intro-benefit b{color:#ffba85}
+/* Reliable touch targets for the mobile Arc Menu. */
+.site-arc-toggle,.site-arc-items a,.site-arc-items button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}

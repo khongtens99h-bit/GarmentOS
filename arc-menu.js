@@ -32,13 +32,25 @@
     toggle.setAttribute('aria-label', open ? 'Đóng menu nhanh' : 'Mở menu nhanh');
     links.forEach(link => { link.tabIndex = open ? 0 : -1; });
   };
-  toggle.addEventListener('click', () => setOpen(!menu.classList.contains('is-open')));
-  links.forEach(link => link.addEventListener('click', () => setOpen(false)));
+  const toggleMenu = event => {
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(!menu.classList.contains('is-open'));
+  };
+  // Use pointerup as the primary mobile gesture and keep click for keyboard/desktop.
+  toggle.addEventListener('pointerup', toggleMenu);
+  toggle.addEventListener('click', event => {
+    if (event.detail === 0) toggleMenu(event);
+  });
+  links.forEach(link => {
+    link.addEventListener('pointerup', event => { event.stopPropagation(); setOpen(false); });
+    link.addEventListener('click', () => setOpen(false));
+  });
   theme.addEventListener('click', () => { document.querySelector('#theme-toggle')?.click(); syncTheme(); });
   document.querySelector('#theme-toggle')?.addEventListener('click', syncTheme);
   syncTheme();
   document.addEventListener('pointerdown', event => {
-    if (!menu.contains(event.target)) setOpen(false);
+    if (!event.composedPath().includes(menu)) setOpen(false);
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') { setOpen(false); toggle.focus(); }
