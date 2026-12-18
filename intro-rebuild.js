@@ -32,6 +32,7 @@
       root.classList.remove('build-boot');
       return;
     }
+    const mobileMotion = matchMedia('(max-width: 680px), (pointer: coarse)').matches;
     const overlay = document.createElement('div');
     overlay.className = 'intro-rebuild intro-rebuild-v2 intro-rebuild-scroll';
     overlay.innerHTML = `<div class="intro-rebuild-guides" aria-hidden="true"></div><div class="intro-rebuild-top"><span>GARMENT OS <em>/</em> INTERFACE BUILD</span><button class="intro-sound" type="button" aria-label="Bật âm thanh hiệu ứng" title="Bật âm thanh">♪</button><button class="intro-skip" type="button">Bỏ qua ↗</button></div><div class="intro-rebuild-grid" aria-hidden="true"></div><div class="intro-rebuild-status">Cuộn để tiếp tục <b>00 / ${String(elements.length).padStart(2,'0')}</b></div>`;
@@ -285,8 +286,9 @@
       const top=el.closest('header') ? 0 : Math.min(80,innerHeight*.15);
       const visible=Math.min(innerHeight,r.bottom)-Math.max(top,r.top);
       const atBottom=scrollY+innerHeight>=document.documentElement.scrollHeight-3;
-      return visible>=Math.min(r.height*.55,innerHeight*.3) &&
-        (atBottom || r.top<=innerHeight*.70);
+      const ratio=mobileMotion?.22:.38;
+      return visible>=Math.min(r.height*ratio,innerHeight*.14) &&
+        (atBottom || r.top<=innerHeight*(mobileMotion?.92:.78));
     }
     function schedule(){
       if(finished)return;
@@ -298,8 +300,8 @@
           .sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
         queue.forEach((el,i)=>later(()=>{
           if(id===batch && candidates.has(el) && ready(el))build(el,elements.indexOf(el));
-        },Math.min(i*155,930)));
-      },170);
+        },Math.min(i*(mobileMotion?45:95),mobileMotion?240:570)));
+      },mobileMotion?35:80);
     }
     const observer=new IntersectionObserver(entries=>{
       for(const {target,isIntersecting} of entries){
@@ -307,7 +309,7 @@
         else candidates.delete(target);
       }
       schedule();
-    });
+    },{rootMargin:'0px 0px 34% 0px',threshold:0});
     elements.forEach(el=>{
       el.setAttribute('data-build-wait','');
       observer.observe(el);
