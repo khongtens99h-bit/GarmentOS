@@ -39,3 +39,4 @@
 .edit-copy::before{content:'';position:absolute;inset:-4px;z-index:2;background:radial-gradient(circle,#fff 2px,#059669 3px,transparent 4px) 0 0 / calc(100% - 8px) calc(100% - 8px);background-position:50% 50%}
 .edit-copy .copy-handle{position:absolute;bottom:-20px;right:-10px;color:#059669;display:flex;z-index:3}
 .copy-handle small{font:bold 15px monospace}
+.workflow .workflow-copy{position:absolute;inset:0;pointer-events:none;overflow:hidden;outline:1px solid #10b981;outline-offset:-1px}

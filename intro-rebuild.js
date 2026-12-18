@@ -202,65 +202,66 @@
       wake();
       const guide=document.createElement('div');
       const source=el.matches('.workflow-card') && el.previousElementSibling;
-      const copy=source && seen.has(source) && visibleRect(source);
-      const revealDelay=copy ? (mobileMotion?780:1350) : (mobileMotion?210:550);
-      if(copy){
-        const from=source.getBoundingClientRect(), to=el.getBoundingClientRect();
-        const ghost=source.cloneNode(true);
-        ghost.removeAttribute('data-build-wait');
-        ghost.inert=true;
-        const label=document.createElement('span');
-        label.textContent='Duplicate';
-        const handle=cursor.cloneNode(true);
-        handle.className='copy-handle';
-        handle.querySelector('small').textContent='+';
-        box.className='build-drag edit-copy';
-        box.replaceChildren(ghost,label,handle);
-        const align=()=>{
-          const rect=el.getBoundingClientRect();
-          Object.assign(box.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
-        };
-        align();
-        window.addEventListener('scroll',align,{passive:true});
-        const clear=()=>{
-          window.removeEventListener('scroll',align);
-          stopCells.delete(clear);
-          box.remove();
-        };
-        stopCells.add(clear);
-        later(clear,revealDelay);
-        const start=`translate(${from.left-to.left}px,${from.top-to.top}px)`;
-        box.animate([
-          {transform:start,opacity:0},
-          {transform:start,opacity:.92,offset:.14},
-          {transform:'scale(.94)',opacity:1,offset:.58},
-          {transform:'scale(.94)',opacity:1,offset:.76},
-          {transform:'scale(1)',opacity:1,offset:.96},
-          {transform:'scale(1)',opacity:0}
-        ],{duration:revealDelay,fill:'both',easing:'ease-in-out'});
-        later(()=>{
-          label.textContent='Đổi nội dung';
-          ghost.innerHTML=el.innerHTML;
-          ghost.querySelector('h3').animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],
-            {duration:revealDelay*.2,easing:'steps(12)'});
-          sound('type');
-        },revealDelay*.56);
-        later(()=>{label.textContent='Scale 94% → 100%';sound('copy');},revealDelay*.74);
-      }
-      setTimeout(()=>{
-        if(finished)return;
-        if(copy)box.remove();
+      const copy=source && !source.hasAttribute('data-build-wait') && visibleRect(source);
+      status.textContent=seen.size+' / '+elements.length;
+      function reveal(){
         observer.unobserve(el);
         candidates.delete(el);
         el.removeAttribute('data-build-wait');
-        drawCells(el);
         if(elements.every(item=>!item.hasAttribute('data-build-wait')))later(done,1500);
+      }
+      if(copy){
+        reveal();
+        // Keep both layers in the same grid cell throughout scrolling.
+        const duration=mobileMotion?510:1080;
+        const from=source.getBoundingClientRect(), to=el.getBoundingClientRect();
+        const horizontal=Math.abs(from.top-to.top)<10;
+        const offset=horizontal?'translateX(-32%)':'translateY(-16%)';
+        const ghost=document.createElement('article');
+        ghost.className='workflow-card workflow-copy';
+        const pointer=cursor.cloneNode(true);
+        pointer.className='build-pointer intro-agent-1';
+        pointer.querySelector('small').textContent='+';
+        ghost.inert=true;
+        for(const child of source.children){
+          if(!child.classList.contains('workflow-copy'))ghost.append(child.cloneNode(true));
+        }
+        const previous=el.style.position;
+        el.style.position='relative';
+        const content=[...el.children];
+        ghost.append(pointer);
+        el.append(ghost);
+        const timing={duration,easing:'cubic-bezier(.35,0,.25,1)'};
+        const motion=el.animate([
+          {transform:offset+' scale(.965)',opacity:0},
+          {opacity:1,offset:.2},
+          {transform:'translate(0) scale(.965)',offset:.54},
+          {transform:'translate(0) scale(1)',opacity:1}
+        ],timing);
+        const layers=[ghost.animate([{opacity:1},{opacity:1,offset:.38},{opacity:0,offset:.58},{opacity:0}],{...timing,fill:'forwards'})];
+        content.forEach(child=>layers.push(child.animate([
+          {opacity:0},{opacity:0,offset:.48},{opacity:1,offset:.82},{opacity:1}
+        ],timing)));
+        function clearCopy(){
+          stopCells.delete(clearCopy);
+          motion.cancel();
+          layers.forEach(layer=>layer.cancel());
+          ghost.remove();
+          el.style.position=previous;
+        }
+        motion.onfinish=clearCopy;
+        stopCells.add(clearCopy);
+        sound('copy');
+        return;
+      }
+      later(()=>{
+        if(finished)return;
+        reveal();
+        drawCells(el);
         if(heading)typeHeading(heading);
-        else if(!copy)el.animate([{opacity:.5,scale:'.99'},{opacity:1,scale:'1'}],{duration:260,easing:'ease-out'});
-      },revealDelay);
-      status.textContent=seen.size+' / '+elements.length;
+        else el.animate([{opacity:.5,scale:'.99'},{opacity:1,scale:'1'}],{duration:260,easing:'ease-out'});
+      },mobileMotion?210:550);
       grid.append(box);
-      if(copy)return;
       guide.className='intro-build-guide';guide.style.top=`${r.y}px`;guides.append(guide);
       cursor.style.left=`${r.x}px`;cursor.style.top=`${r.y}px`;
       requestAnimationFrame(()=>{if(!copy)box.classList.add('is-drawn');cursor.style.left=`${Math.min(innerWidth-26,r.x+r.w)}px`;cursor.style.top=`${Math.min(innerHeight-26,r.y+r.h)}px`;});
@@ -293,8 +294,8 @@
           pending.add(el);
           const card=el.matches('.workflow-card');
           const order=card?[...el.parentElement.children].indexOf(el):0;
-          const delay=card&&!mobileMotion&&queue.includes(el.parentElement.firstElementChild)
-            ? [0,620,1950][order] : Math.min(i*(mobileMotion?65:135),mobileMotion?260:850);
+          const delay=card&&queue.includes(el.parentElement.firstElementChild)
+            ? (mobileMotion?[0,250,780]:[0,620,1720])[order] : Math.min(i*(mobileMotion?65:135),mobileMotion?260:850);
           later(()=>{
             pending.delete(el);
             if(!finished && visibleRect(el))build(el,elements.indexOf(el));
