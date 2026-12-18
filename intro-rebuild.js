@@ -5,18 +5,10 @@
   if (reduced.matches) return;
   const $ = selector => [...document.querySelectorAll(selector)];
   function start() {
-    const selectors = [
-      '.brand','header nav','.nav-actions','.hero-top','.hero-copy h1',
-      '.hero-description','.hero-actions','.showcase','.metric-note',
-      '.metrics',
-      'main > section:not(.hero) .section-heading',
-      'main > section:not(.hero) .center-heading',
-      'main > section:not(.hero) .gos-flow-heading',
-      '.workflow-card','.feature-tabs','.feature-panel','.gos-flow-board','.gos-flow-aside',
-      '.tool-workstation','.vectitch-bento > *','.pixel-demo','.pix-copy','.vt-feature-card',
-      '.comparison .table-scroll','.price-note','#payback-calculator','.price-card','.trial-section > *',
-      '.faq','.contact','footer'
-    ];
+    const hero=document.querySelector('main > .hero');
+    const selectors=['header .brand','header nav','header .nav-actions',
+      '.hero .hero-top','.hero .hero-copy h1','.hero .hero-description',
+      '.hero .hero-actions','.hero .showcase','.hero .metrics','.hero .metric-note'];
     const elements = [...new Set(selectors.flatMap($))].filter(el => {
       const r = el.getBoundingClientRect();
       return r.width > 12 && r.height > 8;
@@ -24,9 +16,6 @@
     const root=document.documentElement;
     // A single owner per region prevents a hidden parent delaying a child.
     const targets=elements.filter(el=>!elements.some(other=>other!==el && other.contains(el)));
-    for(const el of document.querySelectorAll('main > section:not(.hero) > *')){
-      if(el.offsetHeight && !targets.some(t=>el.contains(t)||t.contains(el)))targets.push(el);
-    }
     elements.splice(0,elements.length,...targets);
     if (!elements.length || reduced.matches || !root.classList.contains('build-boot')) {
       root.classList.remove('build-boot');
@@ -145,28 +134,6 @@
       if(right-left<12||bottom-top<8)return null;
       return {x:left,y:top,w:right-left,h:bottom-top};
     }
-    function duplicateCard(source, target, cursor, box) {
-      const from=source.getBoundingClientRect(), to=target.getBoundingClientRect();
-      const ghost=source.cloneNode(true);
-      ghost.inert=true;
-      ghost.removeAttribute('data-build-wait');
-      ghost.removeAttribute('id');
-      ghost.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
-      ghost.classList.add('build-ghost');
-      box.className='build-drag';
-      Object.assign(box.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'});
-      box.append(ghost);
-      grid.append(box);
-      const duration=mobileMotion?160:260;
-      const limit=mobileMotion?8:20;
-      const shift=value=>Math.max(-limit,Math.min(limit,value));
-      box.animate([
-        {transform:`translate(${shift(from.left-to.left)}px,${shift(from.top-to.top)}px) scale(.985)`,opacity:0},
-        {opacity:.55,offset:.45},
-        {transform:'none',opacity:0}
-      ],{duration,easing:'ease-out',fill:'both'}).onfinish=()=>box.remove();
-      return duration;
-    }
     function drawCells(el){
       const selector=el.matches('.table-scroll')?'th,td':
         el.matches('#payback-calculator')?'.payback-controls label,.payback-benefit,.payback-stats > span':
@@ -228,15 +195,12 @@
       const box=document.createElement('div');
       const heading=el.matches('h1,h2')?el:el.querySelector('h2');
       const isText=!!heading;
-      const source=el.previousElementSibling;
-      const copyTargets='.workflow-card,.price-card,.bento article,.tool-card,.directory-tool,.metric-card,.faq details,.comparison tr,.vt-feature-card';
-      const isCopy=el.matches(copyTargets) && source && seen.has(source) && visibleRect(source);
       box.className=`intro-build-box${isText?' intro-build-typing':''}`;
       box.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
       box.innerHTML=`<span>${el.matches('h1,h2,h3,p')?'TYPE':el.id==='product-preview'?'MEDIA':'FRAME'} ${String(index+1).padStart(2,'0')}</span><i></i>`;
       wake();
       const guide=document.createElement('div');
-      const revealDelay=isCopy?duplicateCard(source,el,cursor,box):400;
+      const revealDelay=mobileMotion?140:400;
       setTimeout(()=>{
         if(finished)return;
         if(!ready(el)){
@@ -255,7 +219,6 @@
         else el.animate([{opacity:.5,scale:'.99'},{opacity:1,scale:'1'}],{duration:200,easing:'ease-out'});
       },revealDelay);
       status.textContent=seen.size+' / '+elements.length;
-      if(isCopy)return;
       grid.append(box);
       guide.className='intro-build-guide';guide.style.top=`${r.y}px`;guides.append(guide);
       cursor.style.left=`${r.x}px`;cursor.style.top=`${r.y}px`;
@@ -302,7 +265,14 @@
       observer.observe(el);
     });
     root.classList.replace('build-boot','build-running');
-    addEventListener('scroll',()=>{if(!finished){wake();schedule();}},{passive:true});
+    function onScroll(){
+      if(finished)return;
+      if(!hero || hero.getBoundingClientRect().bottom<=80){done();return;}
+      wake();
+      schedule();
+    }
+    addEventListener('scroll',onScroll,{passive:true});
+    onScroll();
     addEventListener('resize',schedule);
     document.addEventListener('focusin',e=>{
       if(e.target.closest('[data-build-wait]'))done();

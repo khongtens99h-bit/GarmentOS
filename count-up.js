@@ -73,6 +73,7 @@ window.countResult = (() => {
   const observer=new IntersectionObserver(scan);
   return (el,text,options={})=>{
     if(!el)return;
+    if(!el.closest('.hero')){el.textContent=text;return;}
     let state=states.get(el);
     if(state?.text===text)return;
     if(state)cancelAnimationFrame(state.frame);

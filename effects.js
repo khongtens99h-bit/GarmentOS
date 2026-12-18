@@ -11,14 +11,6 @@
  let scrollFrame=0;
  function updateProgress(){scrollFrame=0;const max=document.documentElement.scrollHeight-innerHeight;progress.style.transform=`scaleX(${max>0?Math.min(1,scrollY/max):0})`;}
  addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updateProgress);},{passive:true});addEventListener('resize',updateProgress,{passive:true});updateProgress();
- const reveal=new IntersectionObserver(entries=>entries.forEach(entry=>{
-   if(!entry.isIntersecting)return;
-   const el=entry.target;
-   reveal.unobserve(el);
-   if(el.closest("[data-build-wait]"))return;
-   animate(el,[{opacity:.25,transform:'translateY(22px)'},{opacity:1,transform:'translateY(0)'}],{duration:650,easing:'cubic-bezier(.22,1,.36,1)',delay:Number(el.dataset.fxDelay||0)});
- }),{threshold:.08});
- document.querySelectorAll('.section-heading,.center-heading,.workflow-card,.bento article,.pixel-demo,.pix-copy,.price-card,.faq-items,.contact form').forEach((el,i)=>{el.dataset.fxDelay=String(i%3*55);reveal.observe(el);});
  function wireSpotlights(root){root.querySelectorAll('.workflow-card,.bento article,.price-card,.directory-tool,.showcase').forEach(el=>{if(el.classList.contains('fx-spotlight'))return;el.classList.add('fx-spotlight');let frame=0,lastX=0,lastY=0;el.addEventListener('pointermove',e=>{if(!fine.matches||reduced.matches||e.pointerType==='touch')return;lastX=e.clientX;lastY=e.clientY;if(frame)return;frame=requestAnimationFrame(()=>{frame=0;const r=el.getBoundingClientRect();el.style.setProperty('--fx-x',`${lastX-r.left}px`);el.style.setProperty('--fx-y',`${lastY-r.top}px`);el.classList.add('fx-hover');});},{passive:true});el.addEventListener('pointerleave',()=>{if(frame){cancelAnimationFrame(frame);frame=0;}el.classList.remove('fx-hover');});});}
  wireSpotlights(document);
  new MutationObserver(()=>wireSpotlights(document.querySelector('#pricing-cards'))).observe(document.querySelector('#pricing-cards'),{childList:true});
