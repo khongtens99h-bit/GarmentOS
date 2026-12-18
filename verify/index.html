@@ -35,9 +35,15 @@ nav{padding-top:18px;font-size:14px;color:#536680}
 <main>
 <small>GARMENT OS / LICENSE</small>
 <h1>Tra cứu bản quyền</h1>
-<p>Nhập mã tra cứu trên giấy xác nhận để xem thông tin cấp phép của xưởng. Không nhập khóa kích hoạt.</p>
-<label for="code">Mã tra cứu</label>
-<form><input id="code" required autocomplete="off" spellcheck="false" maxlength="40" placeholder="GOS-…" pattern="[Gg][Oo][Ss]-[a-fA-F0-9]{32}" title="GOS- và 32 ký tự từ 0–9, A–F"><button>Tra cứu →</button></form>
+<p>Dùng mã GOS- trên giấy xác nhận hoặc nhập mã G-OS- trong phần mềm kèm số điện thoại đã đăng ký.</p>
+<form style="display:grid;grid-template-columns:minmax(0,1fr)" autocomplete="off" novalidate>
+<label for="code">Mã tra cứu hoặc mã bản quyền</label>
+<input id="code" spellcheck="false" maxlength="64" placeholder="GOS-… hoặc G-OS-…">
+<div id="contact" hidden>
+<label for="phone" style="margin-top:0">Số điện thoại đã đăng ký</label>
+<input style="width:100%" type="tel" id="phone" maxlength="25" placeholder="09xx xxx xxx">
+</div>
+<button>Tra cứu →</button></form>
 <div aria-live="polite"><p id="message"></p><dl hidden></dl></div>
 <nav>Chưa có mã tra cứu? <a href="../#contact">Liên hệ hỗ trợ ↗</a></nav>
 </main>
@@ -45,11 +51,26 @@ nav{padding-top:18px;font-size:14px;color:#536680}
 <script>
 const form=document.querySelector('form'), input=form.querySelector('input');
 const message=document.querySelector('#message'), details=document.querySelector('dl');
-input.oninput=()=>{details.hidden=true;message.textContent=''};
+const phone=document.querySelector('#phone'), contact=document.querySelector('#contact');
+form.oninput=()=>{
+  details.hidden=true;
+  message.textContent='';
+  contact.hidden=!/^G-OS-/i.test(input.value.trim());
+  if(contact.hidden) phone.value='';
+};
 form.onsubmit=async event=>{
   event.preventDefault();
   details.hidden=true;
-  input.readOnly=form.querySelector('button').disabled=true;
+  const code=input.value.trim().toUpperCase(), byPhone=code.startsWith('G-OS-');
+  contact.hidden=!byPhone;
+  const tel=phone.value.replace(/[\s().-]/g,'').replace(/^\+?84/,'0');
+  if(!(byPhone ? /^G-OS-[A-Z0-9-]{4,59}$/ : /^GOS-[A-F0-9]{32}$/).test(code)){
+    message.textContent='Vui lòng nhập đầy đủ mã GOS- hoặc G-OS-.';input.focus();return;
+  }
+  if(byPhone && !/^0\d{9}$/.test(tel)){
+    message.textContent='Nhập số điện thoại đăng ký gồm 10 chữ số hoặc dùng đầu +84.';phone.focus();return;
+  }
+  input.readOnly=phone.readOnly=form.querySelector('button').disabled=true;
   message.textContent='Đang tra cứu…';
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),20000);
@@ -58,16 +79,19 @@ form.onsubmit=async event=>{
     const useSupabase=Boolean(url || publishableKey);
     if(useSupabase && (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) ||
       !publishableKey?.startsWith('sb_publishable_'))) throw Error();
-    const endpoint=useSupabase ? url.replace(/\/$/,'')+'/rest/v1/rpc/gos_verify' : window.SITE_CONFIG.googleSheetsEndpoint;
-    const code=input.value.toUpperCase();
+    if(byPhone && !useSupabase) throw Error();
+    const endpoint=useSupabase ? url.replace(/\/$/,'')+'/rest/v1/rpc/gos_verify'+(byPhone?'_phone':'') : window.SITE_CONFIG.googleSheetsEndpoint;
     const response=await fetch(endpoint,{
       method:'POST',credentials:'omit',signal:controller.signal,
       headers:useSupabase ? {apikey:publishableKey,'Content-Type':'application/json'} : {},
-      body:JSON.stringify(useSupabase ? {code} : {type:'verify',code})
+      body:JSON.stringify(byPhone ? {code,phone:tel} : useSupabase ? {code} : {type:'verify',code})
     });
     const data=await response.json();
+    if(data.limited){message.textContent='Bạn đã tra cứu nhiều lần. Vui lòng thử lại sau 5 phút.';return}
+    if(byPhone && response.status===404){message.textContent='Tính năng này chưa sẵn sàng. Bạn có thể dùng mã GOS- trên giấy xác nhận.';return}
     if(!response.ok || data.ok!==true || typeof data.found!=='boolean') throw Error();
-    if(!data.found){message.textContent='Không tìm thấy giấy phép. Bạn kiểm tra lại mã tra cứu nhé.';return}
+    if(!data.found){message.textContent=byPhone?'Không tìm thấy giấy phép khớp với mã và số điện thoại.':'Không tìm thấy giấy phép. Bạn kiểm tra lại mã tra cứu nhé.';return}
+    if(byPhone){input.value='';phone.value='';contact.hidden=true}
     details.replaceChildren();
     for(const [label,key] of Object.entries({'Trạng thái':'status','Mã bản quyền':'id','Đơn vị được cấp':'owner','Sản phẩm':'products','Số thiết bị':'devices','Thời hạn':'expiry'})){
       const row=document.createElement('div');
@@ -81,7 +105,7 @@ form.onsubmit=async event=>{
     message.textContent='';
     details.hidden=false;
   }catch{message.textContent='Chưa thể kết nối hệ thống tra cứu. Vui lòng thử lại sau hoặc liên hệ hỗ trợ.'}
-  finally{clearTimeout(timer);input.readOnly=form.querySelector('button').disabled=false}
+  finally{clearTimeout(timer);input.readOnly=phone.readOnly=form.querySelector('button').disabled=false}
 };
 </script>
 </body>
