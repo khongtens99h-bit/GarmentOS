@@ -37,13 +37,8 @@
     event.stopPropagation();
     setOpen(!menu.classList.contains('is-open'));
   };
-  // Use pointerup as the primary mobile gesture and keep click for keyboard/desktop.
-  toggle.addEventListener('pointerup', toggleMenu);
-  toggle.addEventListener('click', event => {
-    if (event.detail === 0) toggleMenu(event);
-  });
+  toggle.addEventListener('click', toggleMenu);
   links.forEach(link => {
-    link.addEventListener('pointerup', event => { event.stopPropagation(); setOpen(false); });
     link.addEventListener('click', () => setOpen(false));
   });
   theme.addEventListener('click', () => { document.querySelector('#theme-toggle')?.click(); syncTheme(); });
