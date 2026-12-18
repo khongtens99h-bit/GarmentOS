@@ -13,7 +13,7 @@
       'main > section:not(.hero) .center-heading',
       'main > section:not(.hero) .gos-flow-heading',
       '.workflow-card','.feature-tabs','.feature-panel','.gos-flow-board','.gos-flow-aside',
-      '.tool-workstation','.vectitch-bento > *','.pixel-demo','.pix-copy',
+      '.tool-workstation','.vectitch-bento > *','.pixel-demo','.pix-copy','.vt-feature-card',
       '.comparison .table-scroll','.price-note','#payback-calculator','.price-card','.trial-section > *',
       '.faq','.contact','footer'
     ];
@@ -255,7 +255,7 @@
       const heading=el.matches('h1,h2')?el:el.querySelector('h2');
       const isText=!!heading;
       const source=el.previousElementSibling;
-      const copyTargets='.workflow-card,.price-card,.bento article,.tool-card,.directory-tool,.metric-card,.faq details,.comparison tr';
+      const copyTargets='.workflow-card,.price-card,.bento article,.tool-card,.directory-tool,.metric-card,.faq details,.comparison tr,.vt-feature-card';
       const isCopy=el.matches(copyTargets) && source && seen.has(source) && visibleRect(source);
       box.className=`intro-build-box${isText?' intro-build-typing':''}`;
       box.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
