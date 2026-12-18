@@ -255,13 +255,19 @@
       const heading=el.matches('h1,h2')?el:el.querySelector('h2');
       const isText=!!heading;
       const source=el.previousElementSibling;
-      const isCopy=el.matches('.workflow-card,.price-card') && source && seen.has(source) && visibleRect(source);
+      const copyTargets='.workflow-card,.price-card,.bento article,.tool-card,.directory-tool,.metric-card,.faq details,.comparison tr';
+      const isCopy=el.matches(copyTargets) && source && seen.has(source) && visibleRect(source);
       box.className=`intro-build-box${isText?' intro-build-typing':''}`;
       box.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
       box.innerHTML=`<span>${el.matches('h1,h2,h3,p')?'TYPE':el.id==='product-preview'?'MEDIA':'FRAME'} ${String(index+1).padStart(2,'0')}</span><i></i>`;
       wake();
       const guide=document.createElement('div');
       const revealDelay=isCopy?duplicateCard(source,el,cursor,box):400;
+      if(isCopy)el.animate([
+        {scale:'.94',opacity:.72,transform:'translateY(7px)'},
+        {scale:'1.025',opacity:1,transform:'translateY(0)',offset:.72},
+        {scale:'1',opacity:1,transform:'translateY(0)'}
+      ],{delay:mobileMotion?130:210,duration:mobileMotion?330:430,easing:'cubic-bezier(.2,.8,.2,1)'});
       setTimeout(()=>{
         if(finished)return;
         if(!ready(el)){
@@ -276,7 +282,7 @@
         el.removeAttribute('data-build-wait');
         drawCells(el);
         if(elements.every(item=>!item.hasAttribute('data-build-wait')))later(done,1500);
-        if(!heading)el.animate([{opacity:0,scale:'.985'},{opacity:1,scale:'1'}],{duration:320,easing:'ease-out'});
+        if(!heading && !isCopy)el.animate([{opacity:0,scale:'.985'},{opacity:1,scale:'1'}],{duration:320,easing:'ease-out'});
         else typeHeading(heading);
       },revealDelay);
       status.textContent=seen.size+' / '+elements.length;
