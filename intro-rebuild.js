@@ -190,31 +190,46 @@
     function animateHeader(el) {
       const animations=[], copies=[];
       const logo=el.querySelector('.brand-logo');
-      if(logo) animations.push(logo.animate([
-        {scale:'.32',opacity:0},{scale:'1.09',opacity:1,offset:.72},{scale:'1'}
-      ],{duration:680,easing:'ease-out'}));
+      if(logo) {
+        const {left,top,width,height}=logo.getBoundingClientRect();
+        const frame=document.createElement('div');
+        frame.setAttribute('aria-hidden','true');
+        frame.style.cssText=`position:fixed;pointer-events:none;z-index:2147483646;left:${left}px;top:${top}px;width:${width}px;height:${height}px;outline:1px solid #ff7415`;
+        frame.innerHTML='<i style="position:absolute;bottom:-3px;right:-3px;width:7px;height:7px;background:white;border:1px solid #ff7415"></i><svg style="position:absolute;left:100%;top:100%;filter:drop-shadow(0 1px 2px #0005)" width="19" height="23" viewBox="0 0 19 23"><path d="M1 1L17 10L10 11L14 20L10 22L6 13L2 18Z" fill="#ff7415" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+        document.body.append(frame);
+        copies.push(frame);
+        const timing={duration:mobileMotion?780:1120};
+        const drag=[{offset:0},{offset:.18,easing:'cubic-bezier(.35,0,.2,1)'},{offset:.82},{offset:1}];
+        animations.push(logo.animate(drag.map(k=>({...k,transformOrigin:'0 0',scale:k.offset<.8?'.38':'1'})),timing),
+          frame.animate(drag.map(k=>({...k,width:width*(k.offset < .8 ? .38 : 1)+'px',height:height*(k.offset < .8 ? .38 : 1)+'px',opacity:k.offset===1?0:1})),timing));
+      }
       else {
         const links=[...el.querySelectorAll('a')];
         const rects=links.map(link=>link.getBoundingClientRect());
         links.forEach((link,i)=>{
           const prev=rects[i-1], rect=rects[i];
           const dx=prev ? prev.left-rect.left+(prev.width-rect.width)/2 : 0;
-          const timing={duration:430,delay:i*225,fill:'backwards',easing:'cubic-bezier(.22,.7,.28,1)'};
+          const timing={duration:480,delay:i?160+(i-1)*480:0,fill:'backwards'};
           if(prev){
             const copy=document.createElement('span');
             copy.textContent=links[i-1].textContent;
             copy.setAttribute('aria-hidden','true');
-            copy.style.cssText='position:fixed;pointer-events:none;white-space:nowrap;left:'+prev.left+'px;top:'+prev.top+'px;font:'+getComputedStyle(link).font;
+            const style=getComputedStyle(links[i-1]);
+            copy.style.cssText=`position:fixed;z-index:2147483646;pointer-events:none;white-space:nowrap;left:${prev.left}px;top:${prev.top}px;width:${prev.width}px;height:${prev.height}px;display:grid;place-items:center;font:${style.font};color:${style.color};letter-spacing:${style.letterSpacing}`;
             document.body.append(copy);
             copies.push(copy);
             animations.push(copy.animate([
-              {opacity:0},{opacity:.58,offset:.16},{opacity:0,translate:(-dx*.72)+'px 0'}
-            ],{...timing,duration:290,fill:'both'}));
+              {opacity:0,translate:'0px 0'},
+              {opacity:1,translate:'0px 0',offset:.06,easing:'ease-in-out'},
+              {opacity:1,translate:-dx+'px 0',offset:.64},
+              {opacity:1,translate:-dx+'px 0',offset:.8},
+              {opacity:0,translate:-dx+'px 0',offset:.84},
+              {opacity:0,translate:-dx+'px 0'}
+            ],{...timing,fill:'both'}));
           }
           animations.push(link.animate([
-            {opacity:0,translate:(dx*.55)+'px 0',scale:'.92'},
-            {opacity:0,offset:.16},{opacity:1,translate:'0px 0',scale:'1'}
-          ],timing));
+            {opacity:0},{opacity:0,offset:i ? .84 : 0},{opacity:1}
+          ],i?timing:{...timing,duration:160}));
         });
       }
       const clear=()=>{
@@ -222,9 +237,11 @@
         copies.forEach(c=>c.remove());
         stopCells.delete(clear);
         window.removeEventListener('resize',clear);
+        window.removeEventListener('scroll',clear);
       };
       stopCells.add(clear);
       window.addEventListener('resize',clear);
+      window.addEventListener('scroll',clear,{passive:true});
       Promise.allSettled(animations.map(a=>a.finished)).then(clear);
     }
 
