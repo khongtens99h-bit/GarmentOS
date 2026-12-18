@@ -64,7 +64,6 @@
       hidden.add(tail);
       const begin=performance.now()+delay;
       const duration=Math.min(1200,points.length*letterMs);
-      const title=heading.matches('h1,h2');
       let previous=0,lastBeat=-Infinity;
       function tick(now){
         if(finished || !heading.isConnected || now>=begin+duration){
@@ -74,10 +73,10 @@
         const count=Math.floor((now-begin)/duration*points.length);
         if(count>previous){
           tail.setStart(...points[count-1]);
-          if(title && now-lastBeat>=80){
-            sound('title');
+          if(now-lastBeat>=80){
+            sound('type');
             lastBeat=now;
-          }else if(!title && count%3===1)sound('type');
+          }
           previous=count;
         }
         requestAnimationFrame(tick);
@@ -88,8 +87,8 @@
     const later = (fn,ms) => {const id=setTimeout(fn,ms);timers.push(id);};
     const keys=[];
     let lastKey=-1;
-    function keystroke(ctx,now,title=false){
-      if(now-lastKey<.045)return;
+    function keystroke(ctx,now){
+      if(now-lastKey<.08)return;
       lastKey=now;
       const variant=Math.floor(Math.random()*6);
       if(!keys[variant]){
@@ -116,7 +115,7 @@
       }
       const source=ctx.createBufferSource();
       source.buffer=keys[variant];
-      source.playbackRate.value=title ? .82+Math.random()*.04 : .96+Math.random()*.08;
+      source.playbackRate.value=.82+Math.random()*.04;
       source.connect(ctx.destination);
       source.start(now);
     }
@@ -126,7 +125,7 @@
         audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
         if(audioContext.state !== 'running')return;
         const now=audioContext.currentTime;
-        if(type==='type'||type==='title')return keystroke(audioContext,now,type==='title');
+        if(type==='type')return keystroke(audioContext,now);
         const oscillator=audioContext.createOscillator();
         const gain=audioContext.createGain();
         oscillator.type='sine';
@@ -270,6 +269,8 @@
         const rects=links.map(link=>link.getBoundingClientRect());
         const prev=rects[0];
         const timing={duration:1500,fill:'backwards'};
+        const lengths=links.map(link=>link.textContent.length);
+        const lead=lengths.indexOf(Math.max(...lengths));
         links.forEach((link,i)=>{
           const rect=rects[i];
           const dx=prev.left-rect.left+(prev.width-rect.width)/2;
@@ -306,6 +307,15 @@
             delay:timing.duration*.84,duration:(frames.length-1)*55,fill:'backwards',
             easing:'steps('+(frames.length-1)+',end)'
           }));
+          // One shared rhythm for the simultaneously typed menu labels.
+          if(i===lead){
+            const typing=animations[animations.length-1];
+            for(let n=1;n<frames.length;n+=2){
+              later(()=>{
+                if(!finished && typing.playState==='running')sound('type');
+              },timing.duration*.84+n*55);
+            }
+          }
         });
       }
       const clear=()=>{
