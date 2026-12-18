@@ -100,17 +100,18 @@
           let previous=0;
           const start=Math.round(time*rate);
           for(let i=0;i+start<pcm.length;i++){
-            const t=i/rate, phase=2*Math.PI*pitch*t;
+            const t=i/rate;
+            const phase=2*Math.PI*pitch*(t+.0014*(1-Math.exp(-t/.004)));
             const noise=Math.random()*2-1;
-            const click=(noise-previous)*Math.exp(-t/.0024);
-            previous=noise;
-            const body=Math.sin(phase)+.52*Math.sin(phase*2.37)+.28*Math.sin(phase*5.13);
+            previous+=.28*(noise-previous);
+            const click=previous*Math.exp(-t/.0024);
+            const body=Math.sin(phase)+.55*Math.sin(phase*2.18)+.18*Math.sin(phase*3.7);
             pcm[start+i]+=level*(1-Math.exp(-t/.00035))*(click+.68*body*Math.exp(-t/decay));
           }
         }
-        hit(0,.049,820+variant*24,.003);
-        hit(.005,.125,235+variant*10,.014);
-        hit(.048+variant*.004,.045,510+variant*18,.006);
+        hit(0,.036,610+variant*12,.0025);
+        hit(.003,.17,178+variant*5,.016);
+        hit(.044+variant*.002,.025,390+variant*10,.004);
         keys[variant]=buffer;
       }
       const source=ctx.createBufferSource();
