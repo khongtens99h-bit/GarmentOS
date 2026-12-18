@@ -62,6 +62,9 @@ window.SITE_CONFIG = {
   screenshots: { garment: null, vectitch: null, pixtitch: null },
   // Endpoint POST JSON nhận {name, phone, plan, message, period}. Để null: tải yêu cầu .txt trên máy, KHÔNG báo đã gửi.
   // POST JSON yêu cầu dùng thử. Backend phải kiểm tra 1 máy/SĐT trước khi cấp quyền.
+  // Google Apps Script Web App URL ending in /exec. Keep the Sheet private.
+  googleSheetsEndpoint: 'https://script.google.com/macros/s/AKfycbw29nh74DWF4fdcUwkQc26tbSzZ0HJphnVVpPRoSnTg5omcIUIgk6UNZspk2OGGYkQyJQ/exec',
   trialEndpoint: null,
   leadEndpoint: null
 };
+
