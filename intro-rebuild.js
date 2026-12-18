@@ -227,9 +227,23 @@
               {opacity:0,translate:-dx+'px 0',offset:.84},
               {opacity:0,translate:-dx+'px 0'}
             ],{...timing,fill:'both'}));
-          animations.push(link.animate([
-            {opacity:0},{opacity:0,offset:.84},{opacity:1}
-          ],timing));
+          // Reveal whole letters at their actual positions in the menu.
+          const range=document.createRange();
+          const label=link.firstChild;
+          const frames=[{clipPath:'inset(0 100% 0 0)',offset:0}];
+          if(label?.nodeType===Node.TEXT_NODE){
+            range.setStart(label,0);
+            for(let n=1;n<label.length;n++){
+              range.setEnd(label,n);
+              const right=Math.max(0,rect.right-range.getBoundingClientRect().right);
+              frames.push({clipPath:'inset(0 '+right+'px 0 0)',offset:n/label.length});
+            }
+          }
+          frames.push({clipPath:'inset(0 0 0 0)',offset:1});
+          animations.push(link.animate(frames,{
+            delay:timing.duration*.84,duration:(frames.length-1)*55,fill:'backwards',
+            easing:'steps('+(frames.length-1)+',end)'
+          }));
         });
       }
       const clear=()=>{
