@@ -37,7 +37,6 @@
       el.innerHTML = `<svg class="intro-cursor-arrow" viewBox="0 0 28 32" aria-hidden="true"><path d="M2 2 L2 27 L8.5 21 L13 30 L17.5 28 L13 19 L23 18 Z" fill="currentColor" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg><small>${name}</small>`;
       el.style.left = `${innerWidth/2}px`;
       el.style.top = `${innerHeight/2}px`;
-      grid.append(el);
       return el;
     });
     const seen = new Set();
@@ -327,7 +326,8 @@
         sound('copy');
         return;
       }
-      later(()=>{
+      function releaseFrame(){
+        guide.remove();
         if(finished)return;
         reveal();
         if(el.matches('header .brand, header nav')){
@@ -337,15 +337,57 @@
         drawCells(el);
         if(heading)typeHeading(heading);
         else el.animate([{opacity:.5,scale:'.99'},{opacity:1,scale:'1'}],{duration:260,easing:'ease-out'});
-      },mobileMotion?210:550);
+      }
+      // The pointer rides the resize handle, even during overlapping draws.
+      const hand=cursor.cloneNode(true);
+      hand.style.cssText='left:calc(100% - 1px);top:calc(100% - 1px);transition:none;transform-origin:2px 2px';
+      box.style.cssText+=';width:2px;height:2px;opacity:1;transform:none;transition:none;border-color:transparent;box-shadow:none';
+      box.append(hand);
+      const marks=box.querySelectorAll(':scope > span,:scope > i');
+      marks.forEach(mark=>mark.hidden=true);
       grid.append(box);
-      guide.className='intro-build-guide';guide.style.top=`${r.y}px`;guides.append(guide);
-      cursor.style.left=`${r.x}px`;cursor.style.top=`${r.y}px`;
-      requestAnimationFrame(()=>{if(!copy)box.classList.add('is-drawn');cursor.style.left=`${Math.min(innerWidth-26,r.x+r.w)}px`;cursor.style.top=`${Math.min(innerHeight-26,r.y+r.h)}px`;});
-      sound(copy?'copy':'box');
-
-      setTimeout(()=>{box.classList.add('is-complete');guide.remove();},isText?1150:480);
-      setTimeout(()=>box.remove(),isText?1550:1000);
+      const approach=mobileMotion?65:165;
+      const drag=mobileMotion?175:440;
+      const start=performance.now();
+      let pressed=false;
+      function draw(now){
+        if(finished)return;
+        const bounds=visibleRect(el);
+        if(!bounds){box.remove();releaseFrame();return;}
+        box.style.left=bounds.x+'px';
+        box.style.top=bounds.y+'px';
+        const elapsed=now-start;
+        if(elapsed<approach){
+          const t=Math.max(0,elapsed/approach);
+          hand.style.opacity=Math.min(1,t*3);
+          hand.style.transform='translate('+(-18*(1-t)**2)+'px,'+(13*(1-t)**2)+'px) scale('+(1-.14*t)+')';
+        }else{
+          if(!pressed){
+            pressed=true;
+            guide.className='intro-build-guide';
+            guides.append(guide);
+            hand.style.opacity=1;
+            hand.style.transform='scale(.86)';
+            marks.forEach(mark=>mark.hidden=false);
+            box.style.removeProperty('border-color');
+            sound('box');
+          }
+          guide.style.top=bounds.y+'px';
+          const t=Math.min(1,(elapsed-approach)/drag);
+          const progress=t*t*(3-2*t);
+          box.style.width=2+(bounds.w-2)*progress+'px';
+          box.style.height=2+(bounds.h-2)*progress+'px';
+          if(t===1){
+            hand.style.transition='transform 120ms';
+            hand.style.transform='scale(1)';
+            releaseFrame();
+            box.animate([{opacity:1},{opacity:0}],{delay:90,duration:180,fill:'forwards'}).onfinish=()=>box.remove();
+            return;
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
     }
     // Enter the reading area before drawing. Tall panels only need their upper part.
     const candidates=new Set();
