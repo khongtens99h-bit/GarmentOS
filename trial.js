@@ -3,7 +3,7 @@
  const form=document.querySelector('#trial-form'),phone=form.elements.trialPhone;
  const status=document.querySelector('#trial-status'),save=document.querySelector('#trial-save'),submit=document.querySelector('#trial-submit');
  let downloadUrl=null;
- const products={combo:'Hệ sinh thái — Full Combo',garment:'Garment OS',vectitch:'Vectitch',pixtitch:'Pixtitch'};
+ const products={combo:'Garment OS — Full Combo',garment:'Bộ công cụ GOS',vectitch:'Vectitch',pixtitch:'Pixtitch'};
  function zaloUrl(){try{const url=new URL(window.SITE_CONFIG.contacts.zalo);return url.protocol==='https:'&&['zalo.me','www.zalo.me'].includes(url.hostname)?url.href:null;}catch{return null;}}
  const handoff=document.createElement('div');handoff.className='trial-zalo-handoff';handoff.hidden=true;
  handoff.innerHTML='<label for="trial-zalo-message">Nội dung gửi qua Zalo<textarea id="trial-zalo-message" rows="10" readonly></textarea></label><div class="trial-zalo-actions"><button type="button" id="trial-copy" class="button secondary">1. Sao chép nội dung</button><a id="trial-zalo-open" class="button" target="_blank" rel="noopener noreferrer">2. Mở Zalo ↗</a></div><p class="form-note">Dán nội dung vào cuộc trò chuyện rồi bấm Gửi trên Zalo để hoàn tất đăng ký.</p>';
