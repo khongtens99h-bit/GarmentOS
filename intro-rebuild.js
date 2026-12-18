@@ -257,13 +257,22 @@
       const source=el.previousElementSibling;
       const copyTargets='.workflow-card,.price-card,.bento article,.tool-card,.directory-tool,.metric-card,.faq details,.comparison tr,.vt-feature-card';
       const isCopy=el.matches(copyTargets) && source && seen.has(source) && visibleRect(source);
+      if(el.matches('.vt-feature-card') && source && seen.has(source) && visibleRect(source)){
+        const index=[...el.parentElement.children].indexOf(el);
+        const scaleFrom=['0.82','1.18','0.88','1.12','0.94'][index%5];
+        el.animate([
+          {transform:`translateY(8px) scale(${scaleFrom})`,opacity:.62,filter:'blur(1px)'},
+          {transform:'translateY(-2px) scale(1.025)',opacity:1,filter:'blur(0)',offset:.76},
+          {transform:'translateY(0) scale(1)',opacity:1,filter:'blur(0)'}
+        ],{delay:mobileMotion?90:150,duration:mobileMotion?360:480,easing:'cubic-bezier(.2,.8,.2,1)'});
+      }
       box.className=`intro-build-box${isText?' intro-build-typing':''}`;
       box.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
       box.innerHTML=`<span>${el.matches('h1,h2,h3,p')?'TYPE':el.id==='product-preview'?'MEDIA':'FRAME'} ${String(index+1).padStart(2,'0')}</span><i></i>`;
       wake();
       const guide=document.createElement('div');
       const revealDelay=isCopy?duplicateCard(source,el,cursor,box):400;
-      if(isCopy)el.animate([
+      if(isCopy && !el.matches('.vt-feature-card'))el.animate([
         {scale:'.94',opacity:.72,transform:'translateY(7px)'},
         {scale:'1.025',opacity:1,transform:'translateY(0)',offset:.72},
         {scale:'1',opacity:1,transform:'translateY(0)'}
