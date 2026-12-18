@@ -33,7 +33,3 @@
 .build-drag>span {position:absolute;top:-26px;left:0}
 .build-pointer {position:absolute;left:55%;top:24px;display:flex;align-items:end}
 .build-pointer small {padding:2px 4px;margin-left:-4px}
-.build-drag::after {
-  content:""; position:absolute; top:0; left:-100vw; width:200vw;
-  border-top:1px dashed #10b98188;
-}

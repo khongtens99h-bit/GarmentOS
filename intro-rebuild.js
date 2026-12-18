@@ -147,51 +147,25 @@
     }
     function duplicateCard(source, target, cursor, box) {
       const from=source.getBoundingClientRect(), to=target.getBoundingClientRect();
-      const dx=from.left-to.left, dy=from.top-to.top;
-      const vertical=Math.abs(dy)>Math.abs(dx);
-      const gap=Math.round(vertical ? to.top-from.bottom : to.left-from.right);
-      const pointer=cursor.cloneNode(true);
-      pointer.className='build-pointer intro-agent-1';
-      pointer.querySelector('small').textContent='＋';
+      const ghost=source.cloneNode(true);
+      ghost.inert=true;
+      ghost.removeAttribute('data-build-wait');
+      ghost.removeAttribute('id');
+      ghost.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+      ghost.classList.add('build-ghost');
       box.className='build-drag';
-      box.style.left=to.left+'px';
-      box.style.top=to.top+'px';
-      box.style.width=to.width+'px';
-      box.style.height=to.height+'px';
-      box.innerHTML='<span>Duplicate ×3'+(gap>0?' · '+gap+' px':'')+'</span>';
-      const ghosts=[];
-      for(let i=0;i<3;i++){
-        const ghost=source.cloneNode(true);
-        ghost.removeAttribute('data-build-wait');
-        ghost.removeAttribute('id');
-        ghost.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
-        ghost.inert=true;
-        ghost.classList.add('build-ghost','build-ghost-copy');
-        ghost.style.cssText='width:'+from.width+'px;height:'+from.height+'px;--copy-index:'+i;
-        box.append(ghost);
-        ghosts.push(ghost);
-      }
-      box.append(pointer);
+      Object.assign(box.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'});
+      box.append(ghost);
       grid.append(box);
-      const mobileMotion=matchMedia('(max-width:680px), (pointer:coarse)').matches;
-      const delay=target.parentElement.firstElementChild===source?(mobileMotion?140:210):(mobileMotion?260:460);
-      const duration=mobileMotion?460:580;
-      const motion=box.animate([
-        {transform:'translate('+dx+'px,'+dy+'px)',opacity:0},
-        {transform:'translate('+dx+'px,'+dy+'px)',opacity:1,offset:.12},
-        {transform:'translate(0,0)',opacity:1}
-      ],{delay,duration,fill:'both',easing:'cubic-bezier(.38,0,.2,1)'});
-      ghosts.forEach((ghost,i)=>ghost.animate([
-        {transform:`translate(${dx}px,${dy}px) scale(.965)`,opacity:0},
-        {transform:`translate(${dx}px,${dy}px) scale(1)`,opacity:.42,offset:.14},
-        {transform:`translate(${i*5}px,${i*5}px) scale(1)`,opacity:.42},
-        {transform:`translate(${i*5}px,${i*5}px) scale(1)`,opacity:0}
-      ],{delay:delay+i*105,duration:duration+180,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'}));
-      motion.onfinish=()=>{
-        if(!finished && ready(target))sound('copy');
-        box.animate([{opacity:1},{opacity:0}],{duration:175,fill:'forwards'}).onfinish=()=>box.remove();
-      };
-      return delay+duration;
+      const duration=mobileMotion?160:260;
+      const limit=mobileMotion?8:20;
+      const shift=value=>Math.max(-limit,Math.min(limit,value));
+      box.animate([
+        {transform:`translate(${shift(from.left-to.left)}px,${shift(from.top-to.top)}px) scale(.985)`,opacity:0},
+        {opacity:.55,offset:.45},
+        {transform:'none',opacity:0}
+      ],{duration,easing:'ease-out',fill:'both'}).onfinish=()=>box.remove();
+      return duration;
     }
     function drawCells(el){
       const selector=el.matches('.table-scroll')?'th,td':
@@ -257,26 +231,12 @@
       const source=el.previousElementSibling;
       const copyTargets='.workflow-card,.price-card,.bento article,.tool-card,.directory-tool,.metric-card,.faq details,.comparison tr,.vt-feature-card';
       const isCopy=el.matches(copyTargets) && source && seen.has(source) && visibleRect(source);
-      if(el.matches('.vt-feature-card') && source && seen.has(source) && visibleRect(source)){
-        const index=[...el.parentElement.children].indexOf(el);
-        const scaleFrom=['0.82','1.18','0.88','1.12','0.94'][index%5];
-        el.animate([
-          {transform:`translateY(8px) scale(${scaleFrom})`,opacity:.62,filter:'blur(1px)'},
-          {transform:'translateY(-2px) scale(1.025)',opacity:1,filter:'blur(0)',offset:.76},
-          {transform:'translateY(0) scale(1)',opacity:1,filter:'blur(0)'}
-        ],{delay:mobileMotion?90:150,duration:mobileMotion?360:480,easing:'cubic-bezier(.2,.8,.2,1)'});
-      }
       box.className=`intro-build-box${isText?' intro-build-typing':''}`;
       box.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
       box.innerHTML=`<span>${el.matches('h1,h2,h3,p')?'TYPE':el.id==='product-preview'?'MEDIA':'FRAME'} ${String(index+1).padStart(2,'0')}</span><i></i>`;
       wake();
       const guide=document.createElement('div');
       const revealDelay=isCopy?duplicateCard(source,el,cursor,box):400;
-      if(isCopy && !el.matches('.vt-feature-card'))el.animate([
-        {scale:'.94',opacity:.72,transform:'translateY(7px)'},
-        {scale:'1.025',opacity:1,transform:'translateY(0)',offset:.72},
-        {scale:'1',opacity:1,transform:'translateY(0)'}
-      ],{delay:mobileMotion?130:210,duration:mobileMotion?330:430,easing:'cubic-bezier(.2,.8,.2,1)'});
       setTimeout(()=>{
         if(finished)return;
         if(!ready(el)){
@@ -291,8 +251,8 @@
         el.removeAttribute('data-build-wait');
         drawCells(el);
         if(elements.every(item=>!item.hasAttribute('data-build-wait')))later(done,1500);
-        if(!heading && !isCopy)el.animate([{opacity:0,scale:'.985'},{opacity:1,scale:'1'}],{duration:320,easing:'ease-out'});
-        else typeHeading(heading);
+        if(heading)typeHeading(heading);
+        else el.animate([{opacity:.5,scale:'.99'},{opacity:1,scale:'1'}],{duration:200,easing:'ease-out'});
       },revealDelay);
       status.textContent=seen.size+' / '+elements.length;
       if(isCopy)return;
