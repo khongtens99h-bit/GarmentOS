@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tra cứu bản quyền | Garment OS</title>
+<link rel="icon" href="../assets/garment-logo.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#152238;background:#f5f7fa;font:16px/1.55 Inter,Arial,sans-serif}
+header,form,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{max-width:1080px;margin:auto;padding:24px 18px}
+a{color:#38516b;font-size:14px}
+header a{display:flex;align-items:center;text-decoration:none}
+header b{margin-left:8px;font-size:22px;letter-spacing:-1px;color:#162236}
+main{width:min(640px,92%);margin:7vh auto;padding:clamp(20px,5vw,42px);background:white;border:1px solid #dce4ef;border-radius:20px;box-shadow:0 18px 55px #1622360b}
+small{color:#a53b06;font:bold 12px monospace;letter-spacing:2px}
+h1{margin:8px 0;font-size:clamp(27px,5vw,39px);letter-spacing:-.045em;line-height:1.25}
+p,dt{color:#536680;font-size:15px}
+label{display:block;font-size:14px;font-weight:bold;margin:26px 0 8px}
+input,button{padding:14px;border-radius:9px;font:inherit}
+input{flex:1;min-width:0;border:1px solid #bbcadd;background:#f8fafc}
+button{cursor:pointer;border:0;background:#ff771e;font-weight:bold;color:#171b25}
+button:disabled{opacity:.65}
+dl,nav{margin:24px 0 0;border-top:1px solid #dce4ef}
+dl div{display:grid;grid-template-columns:38% 1fr;gap:8px;padding:12px 0;border-bottom:1px solid #edf0f5}
+dd{margin:0;font-weight:bold;overflow-wrap:anywhere}
+nav{padding-top:18px;font-size:14px;color:#536680}
+#message:empty{margin:0}
+@media(max-width:520px){form{align-items:stretch;flex-direction:column}dl div{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<header><a href="../"><img src="../assets/garment-logo.png" width="36" height="36" alt=""><b>garmentos</b></a><a href="../">← Trang chủ</a></header>
+<main>
+<small>GARMENT OS / LICENSE</small>
+<h1>Tra cứu bản quyền</h1>
+<p>Nhập mã tra cứu trên giấy xác nhận để xem thông tin cấp phép của xưởng. Không nhập khóa kích hoạt.</p>
+<label for="code">Mã tra cứu</label>
+<form><input id="code" required autocomplete="off" spellcheck="false" maxlength="40" placeholder="GOS-…" pattern="[Gg][Oo][Ss]-[a-fA-F0-9]{32}" title="GOS- và 32 ký tự từ 0–9, A–F"><button>Tra cứu →</button></form>
+<div aria-live="polite"><p id="message"></p><dl hidden></dl></div>
+<nav>Chưa có mã tra cứu? <a href="../#contact">Liên hệ hỗ trợ ↗</a></nav>
+</main>
+<script src="../config.js"></script>
+<script>
+const form=document.querySelector('form'), input=form.querySelector('input');
+const message=document.querySelector('#message'), details=document.querySelector('dl');
+input.oninput=()=>{details.hidden=true;message.textContent=''};
+form.onsubmit=async event=>{
+  event.preventDefault();
+  details.hidden=true;
+  input.readOnly=form.querySelector('button').disabled=true;
+  message.textContent='Đang tra cứu…';
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),20000);
+  try{
+    const response=await fetch(window.SITE_CONFIG.googleSheetsEndpoint,{
+      method:'POST',credentials:'omit',signal:controller.signal,
+      body:JSON.stringify({type:'verify',code:input.value.toUpperCase()})
+    });
+    const data=await response.json();
+    if(!response.ok || data.ok!==true || typeof data.found!=='boolean') throw Error();
+    if(!data.found){message.textContent='Không tìm thấy giấy phép. Bạn kiểm tra lại mã tra cứu nhé.';return}
+    details.replaceChildren();
+    for(const [label,key] of Object.entries({'Trạng thái':'status','Mã bản quyền':'id','Đơn vị được cấp':'owner','Sản phẩm':'products','Số thiết bị':'devices','Thời hạn':'expiry'})){
+      const row=document.createElement('div');
+      const dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=label;
+      dd.textContent=data[key];
+      if(key==='status') dd.style.color=data.status==='Còn hiệu lực'?'#007052':'#a53b06';
+      row.append(dt,dd);
+      details.append(row);
+    }
+    message.textContent='';
+    details.hidden=false;
+  }catch{message.textContent='Chưa thể kết nối hệ thống tra cứu. Vui lòng thử lại sau hoặc liên hệ hỗ trợ.'}
+  finally{clearTimeout(timer);input.readOnly=form.querySelector('button').disabled=false}
+};
+</script>
+</body>
+</html>
