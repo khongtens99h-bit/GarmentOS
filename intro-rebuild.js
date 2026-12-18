@@ -150,13 +150,6 @@
       const dx=from.left-to.left, dy=from.top-to.top;
       const vertical=Math.abs(dy)>Math.abs(dx);
       const gap=Math.round(vertical ? to.top-from.bottom : to.left-from.right);
-      const ghost=source.cloneNode(true);
-      ghost.removeAttribute('data-build-wait');
-      ghost.removeAttribute('id');
-      ghost.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
-      ghost.inert=true;
-      ghost.classList.add('build-ghost');
-      ghost.style.cssText='width:'+from.width+'px;height:'+from.height+'px';
       const pointer=cursor.cloneNode(true);
       pointer.className='build-pointer intro-agent-1';
       pointer.querySelector('small').textContent='＋';
@@ -165,16 +158,35 @@
       box.style.top=to.top+'px';
       box.style.width=to.width+'px';
       box.style.height=to.height+'px';
-      box.innerHTML='<span>Duplicate'+(gap>0?' · '+gap+' px':'')+'</span>';
-      box.append(ghost,pointer);
+      box.innerHTML='<span>Duplicate ×3'+(gap>0?' · '+gap+' px':'')+'</span>';
+      const ghosts=[];
+      for(let i=0;i<3;i++){
+        const ghost=source.cloneNode(true);
+        ghost.removeAttribute('data-build-wait');
+        ghost.removeAttribute('id');
+        ghost.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+        ghost.inert=true;
+        ghost.classList.add('build-ghost','build-ghost-copy');
+        ghost.style.cssText='width:'+from.width+'px;height:'+from.height+'px;--copy-index:'+i;
+        box.append(ghost);
+        ghosts.push(ghost);
+      }
+      box.append(pointer);
       grid.append(box);
-      const delay=target.parentElement.firstElementChild===source?300:735;
-      const duration=580;
+      const mobileMotion=matchMedia('(max-width:680px), (pointer:coarse)').matches;
+      const delay=target.parentElement.firstElementChild===source?(mobileMotion?140:210):(mobileMotion?260:460);
+      const duration=mobileMotion?460:580;
       const motion=box.animate([
         {transform:'translate('+dx+'px,'+dy+'px)',opacity:0},
         {transform:'translate('+dx+'px,'+dy+'px)',opacity:1,offset:.12},
         {transform:'translate(0,0)',opacity:1}
       ],{delay,duration,fill:'both',easing:'cubic-bezier(.38,0,.2,1)'});
+      ghosts.forEach((ghost,i)=>ghost.animate([
+        {transform:`translate(${dx}px,${dy}px) scale(.965)`,opacity:0},
+        {transform:`translate(${dx}px,${dy}px) scale(1)`,opacity:.42,offset:.14},
+        {transform:`translate(${i*5}px,${i*5}px) scale(1)`,opacity:.42},
+        {transform:`translate(${i*5}px,${i*5}px) scale(1)`,opacity:0}
+      ],{delay:delay+i*105,duration:duration+180,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'}));
       motion.onfinish=()=>{
         if(!finished && ready(target))sound('copy');
         box.animate([{opacity:1},{opacity:0}],{duration:175,fill:'forwards'}).onfinish=()=>box.remove();

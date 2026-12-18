@@ -25,6 +25,7 @@
   position:absolute!important; inset:0; overflow:hidden; opacity:.65;
   max-height:100%; max-width:100%; transform:none!important; transition:none;
 }
+.build-drag .build-ghost-copy{z-index:calc(2 + var(--copy-index));border:1px solid #10b981;clip-path:inset(0 round 10px);will-change:transform,opacity}
 .build-drag>span,.build-pointer small {
   background:#047857; color:white; font:11px monospace;
   border-radius:4px; padding:4px 7px;
