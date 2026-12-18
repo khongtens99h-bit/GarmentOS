@@ -33,3 +33,9 @@
 .build-drag>span {position:absolute;top:-26px;left:0}
 .build-pointer {position:absolute;left:55%;top:24px;display:flex;align-items:end}
 .build-pointer small {padding:2px 4px;margin-left:-4px}
+.edit-copy{transform-origin:top left;border-radius:6px;background:#14191f}
+.light-theme .edit-copy{background:white}
+.edit-copy .workflow-card{width:100%;height:100%;box-sizing:border-box;overflow:hidden}
+.edit-copy::before{content:'';position:absolute;inset:-4px;z-index:2;background:radial-gradient(circle,#fff 2px,#059669 3px,transparent 4px) 0 0 / calc(100% - 8px) calc(100% - 8px);background-position:50% 50%}
+.edit-copy .copy-handle{position:absolute;bottom:-20px;right:-10px;color:#059669;display:flex;z-index:3}
+.copy-handle small{font:bold 15px monospace}

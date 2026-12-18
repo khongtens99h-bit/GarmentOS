@@ -38,9 +38,16 @@
       if(!entry.isIntersecting)continue;
       const el=entry.target;
       reveal.unobserve(el);
-      el.animate([{opacity:.65,translate:'0 8px'},{opacity:1,translate:'0 0'}],
-        {duration:520,easing:'ease-out'});
+      const compact=innerWidth<680;
+      const distance=compact?16:26;
+      el.animate([{opacity:.24,translate:'0 '+distance+'px'},{opacity:1,translate:'0 0'}],
+        {duration:compact?490:690,easing:'cubic-bezier(.2,.7,.25,1)'});
     }
   });
-  document.querySelectorAll('main > section:not(.hero):not(#ecosystem) > *,footer').forEach(el=>reveal.observe(el));
+  const cards='.vt-feature-card,.bento article,.price-card,.faq-items details';
+  document.querySelectorAll('main > section:not(.hero):not(#ecosystem) > *,footer').forEach(el=>{
+    const items=el.querySelectorAll(cards);
+    if(items.length)items.forEach(item=>reveal.observe(item));
+    else reveal.observe(el);
+  });
 })();

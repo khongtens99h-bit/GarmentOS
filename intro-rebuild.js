@@ -64,7 +64,7 @@
       tail.selectNodeContents(heading);
       hidden.add(tail);
       const begin=performance.now();
-      const duration=Math.min(1000,points.length*26);
+      const duration=Math.min(1200,points.length*31);
       let previous=0;
       function tick(now){
         if(finished || !heading.isConnected || now>=begin+duration){
@@ -203,20 +203,49 @@
       const guide=document.createElement('div');
       const source=el.matches('.workflow-card') && el.previousElementSibling;
       const copy=source && seen.has(source) && visibleRect(source);
-      const revealDelay=copy ? (mobileMotion?340:580) : (mobileMotion?165:460);
+      const revealDelay=copy ? (mobileMotion?780:1350) : (mobileMotion?210:550);
       if(copy){
+        const from=source.getBoundingClientRect(), to=el.getBoundingClientRect();
         const ghost=source.cloneNode(true);
         ghost.removeAttribute('data-build-wait');
         ghost.inert=true;
-        Object.assign(ghost.style,{position:'absolute',inset:'0',width:'100%',height:'100%',opacity:'.75'});
-        box.replaceChildren(ghost);
-        box.className='build-drag';
-        const delta=source.getBoundingClientRect();
-        const x=Math.max(-80,Math.min(80,delta.left-r.x));
-        const y=Math.max(-36,Math.min(36,delta.top-r.y));
-        box.animate([{transform:`translate(${x}px,${y}px) scale(.96)`,opacity:0},
-          {opacity:.85,offset:.45},{transform:'none',opacity:0}],
-          {duration:revealDelay,fill:'both',easing:'ease-out'});
+        const label=document.createElement('span');
+        label.textContent='Duplicate';
+        const handle=cursor.cloneNode(true);
+        handle.className='copy-handle';
+        handle.querySelector('small').textContent='+';
+        box.className='build-drag edit-copy';
+        box.replaceChildren(ghost,label,handle);
+        const align=()=>{
+          const rect=el.getBoundingClientRect();
+          Object.assign(box.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
+        };
+        align();
+        window.addEventListener('scroll',align,{passive:true});
+        const clear=()=>{
+          window.removeEventListener('scroll',align);
+          stopCells.delete(clear);
+          box.remove();
+        };
+        stopCells.add(clear);
+        later(clear,revealDelay);
+        const start=`translate(${from.left-to.left}px,${from.top-to.top}px)`;
+        box.animate([
+          {transform:start,opacity:0},
+          {transform:start,opacity:.92,offset:.14},
+          {transform:'scale(.94)',opacity:1,offset:.58},
+          {transform:'scale(.94)',opacity:1,offset:.76},
+          {transform:'scale(1)',opacity:1,offset:.96},
+          {transform:'scale(1)',opacity:0}
+        ],{duration:revealDelay,fill:'both',easing:'ease-in-out'});
+        later(()=>{
+          label.textContent='Đổi nội dung';
+          ghost.innerHTML=el.innerHTML;
+          ghost.querySelector('h3').animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],
+            {duration:revealDelay*.2,easing:'steps(12)'});
+          sound('type');
+        },revealDelay*.56);
+        later(()=>{label.textContent='Scale 94% → 100%';sound('copy');},revealDelay*.74);
       }
       setTimeout(()=>{
         if(finished)return;
@@ -227,10 +256,11 @@
         drawCells(el);
         if(elements.every(item=>!item.hasAttribute('data-build-wait')))later(done,1500);
         if(heading)typeHeading(heading);
-        else el.animate([{opacity:.5,scale:'.99'},{opacity:1,scale:'1'}],{duration:200,easing:'ease-out'});
+        else if(!copy)el.animate([{opacity:.5,scale:'.99'},{opacity:1,scale:'1'}],{duration:260,easing:'ease-out'});
       },revealDelay);
       status.textContent=seen.size+' / '+elements.length;
       grid.append(box);
+      if(copy)return;
       guide.className='intro-build-guide';guide.style.top=`${r.y}px`;guides.append(guide);
       cursor.style.left=`${r.x}px`;cursor.style.top=`${r.y}px`;
       requestAnimationFrame(()=>{if(!copy)box.classList.add('is-drawn');cursor.style.left=`${Math.min(innerWidth-26,r.x+r.w)}px`;cursor.style.top=`${Math.min(innerHeight-26,r.y+r.h)}px`;});
@@ -261,11 +291,14 @@
           .sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
         queue.forEach((el,i)=>{
           pending.add(el);
-          const step=el.matches('.workflow-card')&&!mobileMotion?260:mobileMotion?55:110;
+          const card=el.matches('.workflow-card');
+          const order=card?[...el.parentElement.children].indexOf(el):0;
+          const delay=card&&!mobileMotion&&queue.includes(el.parentElement.firstElementChild)
+            ? [0,620,1950][order] : Math.min(i*(mobileMotion?65:135),mobileMotion?260:850);
           later(()=>{
             pending.delete(el);
             if(!finished && visibleRect(el))build(el,elements.indexOf(el));
-          },Math.min(i*step,mobileMotion?250:800));
+          },delay);
         });
       });
     }
