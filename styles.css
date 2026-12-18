@@ -622,3 +622,26 @@ body:has(.site-arc.is-open)::before{content:'';position:fixed;inset:0;z-index:34
  #payback-calculator .payback-result .payback-months{grid-column:1;grid-row:auto;justify-self:start;text-align:left}
  #payback-calculator .payback-capacity .payback-orders>strong{text-align:left}
 }
+
+/* Keep launcher surfaces and text on the same dark palette. */
+html:not(.light-theme) .showcase .launcher-preview{--lp-bg:#111820;--lp-panel:#19232f;--lp-border:#334155;--lp-text:#edf3fa;--lp-muted:#b3c2d4;color-scheme:dark}
+html:not(.light-theme) .showcase .lp-shell{background:#111820;background-image:linear-gradient(#ffffff03 1px,transparent 1px),linear-gradient(90deg,#ffffff03 1px,transparent 1px)}
+html:not(.light-theme) .showcase .lp-toolbar,
+html:not(.light-theme) .showcase .lp-sidebar{background:#19232f;border-color:#334155}
+html:not(.light-theme) .showcase .lp-main{background:#141d28;border-color:#334155;box-shadow:none}
+html:not(.light-theme) .showcase .lp-brand,
+html:not(.light-theme) .showcase .lp-mode,
+html:not(.light-theme) .showcase .lp-feature-title h3{color:#edf3fa}
+html:not(.light-theme) .showcase .lp-feature-title>div>span,
+html:not(.light-theme) .showcase .lp-description{color:#b3c2d4!important}
+html:not(.light-theme) .showcase .lp-sidebar input{background:#111820;color:#edf3fa;border-color:#415269}
+html:not(.light-theme) .showcase .lp-sidebar input::placeholder{color:#a8b9cd}
+html:not(.light-theme) .showcase .lp-tool-list button{color:#bfcddd}
+html:not(.light-theme) .showcase .lp-tool-list button[aria-pressed=true]{color:#ffb478;background:#f973161a;border-color:#f9731660}
+html:not(.light-theme) .showcase .lp-tool-intro{background:#1b2735;border-color:#3a4c61;color:#edf3fa}
+html:not(.light-theme) .showcase .lp-tool-intro>p{color:#bfccdc}
+html:not(.light-theme) .showcase .lp-intro-label{color:#ffb478}
+html:not(.light-theme) .showcase .lp-intro-steps span{background:#131e2b;border-color:#3a4c61;color:#e0e9f4}
+html:not(.light-theme) .showcase .lp-intro-steps em{color:#ffb478}
+html:not(.light-theme) .showcase .lp-intro-benefit{background:#30261f;color:#eadacc}
+html:not(.light-theme) .showcase .lp-intro-benefit b{color:#ffba85}
