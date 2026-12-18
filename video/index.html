@@ -11,6 +11,9 @@
 .controls{flex-wrap:wrap}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.grid{grid-template-columns:1fr}.controls input{flex-basis:100%}}
+.drive-frame{position:relative;overflow:hidden;flex:none}
+.drive-frame iframe{position:absolute;inset:0;width:960px;height:540px;border:0;transform-origin:top left;transform:scale(var(--fit,1))}
+.drive-frame iframe:fullscreen{width:100%;height:100%;transform:none}
 </style>
 </head>
 <body>
@@ -40,6 +43,9 @@
 <script>const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d'),driveId=s=>s?.match(/drive\.google\.com\/file\/d\/([^/]+)/)?.[1],url=s=>{if(!s)return'';const id=driveId(s);if(id)return`https://drive.google.com/file/d/${id}/preview`;if(/youtu\.be|youtube\.com/.test(s)){const u=new URL(s),id=u.hostname.includes('youtu.be')?u.pathname.slice(1):u.searchParams.get('v');return id?`https://www.youtube.com/embed/${id}?playsinline=1`:s}return s};const g=document.querySelector('#grid'),q=document.querySelector('#search'),c=document.querySelector('#count');let f='all';function player(src,name){
   if(!src) return '<div class="player empty">Đang cập nhật video</div>';
   const link=url(src);
+  if(driveId(src)){
+    return `<div class="player drive-frame"><iframe loading="lazy" title="Demo ${name}" src="${link}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+  }
   if(/https:\/\/(drive\.google\.com|www\.youtube\.com)\//.test(link)){
     if(location.protocol === 'file:' && link.includes('youtube.com/embed/')){
       return '<a class="player empty" href="https://garmentos.io.vn/video/">Mở kho video trên website để xem YouTube</a>';
@@ -50,9 +56,15 @@
   return `<video class="player" controls playsinline preload="none" src="${new URL(src,new URL('../',location.href))}">
 </video>`;
 }
-function render(){const term=norm(q.value);const rows=window.TOOL_CATALOG.filter(t=>norm(`${t.name} ${t.alias||''} ${t.desc}`).includes(term)).filter(t=>f==='all'||window.SITE_CONFIG.toolVideos?.[t.name]?.src);c.textContent=`${rows.length} công cụ`;g.innerHTML=rows.map((t,i)=>{const src=window.SITE_CONFIG.toolVideos?.[t.name]?.src||'';return`<article class="card">${player(src,t.name)}<span class="num">${String(i+1).padStart(2,'0')} / ${window.TOOL_CATALOG.length}</span>
+// Give Drive a desktop viewport even in narrow cards, then fit the whole player.
+const driveSizes=new ResizeObserver(entries=>{
+  for(const {target,contentRect} of entries){
+    target.style.setProperty('--fit',contentRect.width/960);
+  }
+});
+function render(){driveSizes.disconnect();const term=norm(q.value);const rows=window.TOOL_CATALOG.filter(t=>norm(`${t.name} ${t.alias||''} ${t.desc}`).includes(term)).filter(t=>f==='all'||window.SITE_CONFIG.toolVideos?.[t.name]?.src);c.textContent=`${rows.length} công cụ`;g.innerHTML=rows.map((t,i)=>{const src=window.SITE_CONFIG.toolVideos?.[t.name]?.src||'';return`<article class="card">${player(src,t.name)}<span class="num">${String(i+1).padStart(2,'0')} / ${window.TOOL_CATALOG.length}</span>
 <h2>${t.name}</h2>
 <p>${t.desc}</p>
-</article>`}).join('')||'<p>Không tìm thấy công cụ phù hợp.</p>'}q.addEventListener('input',render);document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{f=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()}));render();</script>
+</article>`}).join('')||'<p>Không tìm thấy công cụ phù hợp.</p>';g.querySelectorAll('.drive-frame').forEach(frame=>driveSizes.observe(frame));}q.addEventListener('input',render);document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{f=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()}));render();</script>
 </body>
 </html>
