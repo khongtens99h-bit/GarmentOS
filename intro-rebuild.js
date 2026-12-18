@@ -64,7 +64,8 @@
       hidden.add(tail);
       const begin=performance.now()+delay;
       const duration=Math.min(1200,points.length*letterMs);
-      let previous=0;
+      const title=heading.matches('h1,h2');
+      let previous=0,lastBeat=-Infinity;
       function tick(now){
         if(finished || !heading.isConnected || now>=begin+duration){
           hidden.delete(tail);
@@ -73,7 +74,10 @@
         const count=Math.floor((now-begin)/duration*points.length);
         if(count>previous){
           tail.setStart(...points[count-1]);
-          if(count%3===1)sound('type');
+          if(title && now-lastBeat>=80){
+            sound('title');
+            lastBeat=now;
+          }else if(!title && count%3===1)sound('type');
           previous=count;
         }
         requestAnimationFrame(tick);
@@ -84,7 +88,7 @@
     const later = (fn,ms) => {const id=setTimeout(fn,ms);timers.push(id);};
     const keys=[];
     let lastKey=-1;
-    function keystroke(ctx,now){
+    function keystroke(ctx,now,title=false){
       if(now-lastKey<.045)return;
       lastKey=now;
       const variant=Math.floor(Math.random()*6);
@@ -112,7 +116,7 @@
       }
       const source=ctx.createBufferSource();
       source.buffer=keys[variant];
-      source.playbackRate.value=.96+Math.random()*.08;
+      source.playbackRate.value=title ? .82+Math.random()*.04 : .96+Math.random()*.08;
       source.connect(ctx.destination);
       source.start(now);
     }
@@ -122,7 +126,7 @@
         audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
         if(audioContext.state !== 'running')return;
         const now=audioContext.currentTime;
-        if(type==='type')return keystroke(audioContext,now);
+        if(type==='type'||type==='title')return keystroke(audioContext,now,type==='title');
         const oscillator=audioContext.createOscillator();
         const gain=audioContext.createGain();
         oscillator.type='sine';
@@ -437,7 +441,7 @@
             hand.style.transform='scale(.86)';
             marks.forEach(mark=>mark.hidden=false);
             box.style.removeProperty('border-color');
-            sound('box');
+            if(!isText)sound('box');
           }
           guide.style.top=bounds.y+'px';
           const t=Math.min(1,(elapsed-approach)/drag);
