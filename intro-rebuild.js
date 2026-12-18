@@ -82,17 +82,52 @@
     }
     let timers = [], finished = false, soundOn = false, audioContext;
     const later = (fn,ms) => {const id=setTimeout(fn,ms);timers.push(id);};
+    const keys=[];
+    let lastKey=-1;
+    function keystroke(ctx,now){
+      if(now-lastKey<.045)return;
+      lastKey=now;
+      const variant=Math.floor(Math.random()*6);
+      if(!keys[variant]){
+        const rate=ctx.sampleRate;
+        const buffer=ctx.createBuffer(1,Math.ceil(rate*.115),rate);
+        const pcm=buffer.getChannelData(0);
+        // Short switch click, resonant key bottoming out and a lighter return.
+        function hit(time,level,pitch,decay){
+          let previous=0;
+          const start=Math.round(time*rate);
+          for(let i=0;i+start<pcm.length;i++){
+            const t=i/rate, phase=2*Math.PI*pitch*t;
+            const noise=Math.random()*2-1;
+            const click=(noise-previous)*Math.exp(-t/.0024);
+            previous=noise;
+            const body=Math.sin(phase)+.52*Math.sin(phase*2.37)+.28*Math.sin(phase*5.13);
+            pcm[start+i]+=level*(1-Math.exp(-t/.00035))*(click+.68*body*Math.exp(-t/decay));
+          }
+        }
+        hit(0,.055,1150+variant*48,.003);
+        hit(.005,.105,310+variant*21,.011);
+        hit(.048+variant*.004,.044,765+variant*39,.006);
+        keys[variant]=buffer;
+      }
+      const source=ctx.createBufferSource();
+      source.buffer=keys[variant];
+      source.playbackRate.value=.96+Math.random()*.08;
+      source.connect(ctx.destination);
+      source.start(now);
+    }
     function sound(type) {
       if (!soundOn) return;
       try {
         audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
         if(audioContext.state !== 'running')return;
         const now=audioContext.currentTime;
+        if(type==='type')return keystroke(audioContext,now);
         const oscillator=audioContext.createOscillator();
         const gain=audioContext.createGain();
-        oscillator.type=type==='type'?'square':'sine';
-        oscillator.frequency.setValueAtTime(type==='type'?640:type==='copy'?410:240,now);
-        oscillator.frequency.exponentialRampToValueAtTime(type==='type'?470:type==='copy'?550:330,now+.07);
+        oscillator.type='sine';
+        oscillator.frequency.setValueAtTime(type==='copy'?410:240,now);
+        oscillator.frequency.exponentialRampToValueAtTime(type==='copy'?550:330,now+.07);
         gain.gain.setValueAtTime(.0001,now);
         gain.gain.exponentialRampToValueAtTime(.025,now+.008);
         gain.gain.exponentialRampToValueAtTime(.0001,now+.09);
