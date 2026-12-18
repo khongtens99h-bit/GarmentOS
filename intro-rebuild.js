@@ -408,13 +408,20 @@
         frame=0;
         if(finished)return;
         const queue=[...candidates].filter(el=>!seen.has(el)&&!pending.has(el)&&ready(el))
-          .sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+          .sort((a,b)=>{
+            const first=a.getBoundingClientRect(), second=b.getBoundingClientRect();
+            if(a.closest('header') && b.closest('header'))return first.left-second.left;
+            return first.top-second.top || first.left-second.left;
+          });
+        const stagger=i=>mobileMotion ? 85*i : 205*i;
         queue.forEach((el,i)=>{
           pending.add(el);
           const card=el.matches('.workflow-card');
           const order=card?[...el.parentElement.children].indexOf(el):0;
-          const delay=card&&queue.includes(el.parentElement.firstElementChild)
-            ? (mobileMotion?[0,250,780]:[0,620,1720])[order] : Math.min(i*(mobileMotion?65:135),mobileMotion?260:850);
+          const firstCard=card ? queue.indexOf(el.parentElement.firstElementChild) : -1;
+          const delay=firstCard>=0
+            ? stagger(firstCard)+(mobileMotion?[0,270,810]:[0,660,1760])[order]
+            : stagger(i);
           later(()=>{
             pending.delete(el);
             if(!finished && visibleRect(el))build(el,elements.indexOf(el));
