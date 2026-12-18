@@ -105,9 +105,9 @@
             pcm[start+i]+=level*(1-Math.exp(-t/.00035))*(click+.68*body*Math.exp(-t/decay));
           }
         }
-        hit(0,.083,1150+variant*48,.003);
-        hit(.005,.12,310+variant*21,.011);
-        hit(.048+variant*.004,.074,765+variant*39,.006);
+        hit(0,.049,820+variant*24,.003);
+        hit(.005,.125,235+variant*10,.014);
+        hit(.048+variant*.004,.045,510+variant*18,.006);
         keys[variant]=buffer;
       }
       const source=ctx.createBufferSource();
@@ -126,8 +126,8 @@
         const oscillator=audioContext.createOscillator();
         const gain=audioContext.createGain();
         oscillator.type='sine';
-        oscillator.frequency.setValueAtTime(type==='copy'?410:240,now);
-        oscillator.frequency.exponentialRampToValueAtTime(type==='copy'?550:330,now+.07);
+        oscillator.frequency.setValueAtTime(type==='copy'?235:185,now);
+        oscillator.frequency.exponentialRampToValueAtTime(type==='copy'?185:145,now+.055);
         gain.gain.setValueAtTime(.0001,now);
         gain.gain.exponentialRampToValueAtTime(.025,now+.008);
         gain.gain.exponentialRampToValueAtTime(.0001,now+.09);
