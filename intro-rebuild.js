@@ -85,56 +85,28 @@
     }
     let timers = [], finished = false, soundOn = true, audioContext;
     const later = (fn,ms) => {const id=setTimeout(fn,ms);timers.push(id);};
-    const keys=[];
     let lastKey=-1;
-    function keystroke(ctx,now){
-      if(now-lastKey<.08)return;
-      lastKey=now;
-      const variant=Math.floor(Math.random()*6);
-      if(!keys[variant]){
-        const rate=ctx.sampleRate;
-        const buffer=ctx.createBuffer(1,Math.ceil(rate*.115),rate);
-        const pcm=buffer.getChannelData(0);
-        // Short switch click, resonant key bottoming out and a lighter return.
-        function hit(time,level,pitch,decay){
-          let previous=0;
-          const start=Math.round(time*rate);
-          for(let i=0;i+start<pcm.length;i++){
-            const t=i/rate;
-            const phase=2*Math.PI*pitch*(t+.0014*(1-Math.exp(-t/.004)));
-            const noise=Math.random()*2-1;
-            previous+=.28*(noise-previous);
-            const click=previous*Math.exp(-t/.0024);
-            const body=Math.sin(phase)+.55*Math.sin(phase*2.18)+.18*Math.sin(phase*3.7);
-            pcm[start+i]+=level*(1-Math.exp(-t/.00035))*(click+.68*body*Math.exp(-t/decay));
-          }
-        }
-        hit(0,.036,610+variant*12,.0025);
-        hit(.003,.17,178+variant*5,.016);
-        hit(.044+variant*.002,.025,390+variant*10,.004);
-        keys[variant]=buffer;
-      }
-      const source=ctx.createBufferSource();
-      source.buffer=keys[variant];
-      source.playbackRate.value=.82+Math.random()*.04;
-      source.connect(ctx.destination);
-      source.start(now);
-    }
     function sound(type) {
       if (!soundOn) return;
       try {
         audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
         if(audioContext.state !== 'running')return;
         const now=audioContext.currentTime;
-        if(type==='type')return keystroke(audioContext,now);
+        const typing=type==='type';
+        if(typing){
+          if(now-lastKey<.08)return;
+          lastKey=now;
+        }
+        const copyTone=typing || type==='copy';
+        const level=typing ? .05 : .025;
         const oscillator=audioContext.createOscillator();
         const gain=audioContext.createGain();
         oscillator.type='sine';
-        oscillator.frequency.setValueAtTime(type==='copy'?235:185,now);
-        oscillator.frequency.exponentialRampToValueAtTime(type==='copy'?185:145,now+.055);
-        gain.gain.setValueAtTime(.0001,now);
-        gain.gain.exponentialRampToValueAtTime(.025,now+.008);
-        gain.gain.exponentialRampToValueAtTime(.0001,now+.09);
+        oscillator.frequency.setValueAtTime(copyTone?235:185,now);
+        oscillator.frequency.exponentialRampToValueAtTime(copyTone?185:145,now+.055);
+        gain.gain.setValueAtTime(level/250,now);
+        gain.gain.exponentialRampToValueAtTime(level,now+.008);
+        gain.gain.exponentialRampToValueAtTime(level/250,now+.09);
         oscillator.connect(gain).connect(audioContext.destination);
         oscillator.start(now);oscillator.stop(now+.1);
       }catch{}
