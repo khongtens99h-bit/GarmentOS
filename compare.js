@@ -23,6 +23,24 @@
     get('year').textContent = price('yearly');
     get('month').textContent = price('monthly');
     get('life').textContent = price('lifetime') + '/máy';
+    const { yearly, lifetime } = window.SITE_CONFIG.prices;
+    const money = n => n.toLocaleString('vi-VN') + ' ₫';
+    const adobeAnnual = Math.round(9.19 * 2 * 12 * 26000);
+    get('once').textContent = money(lifetime.studio);
+    for (const years of [3,5]) {
+      const annualTotal = yearly.studio * years;
+      const saved = annualTotal - lifetime.studio;
+      const card = document.createElement('div');
+      card.innerHTML = `<h4>Sau ${years} năm</h4>
+        <dl>
+          <div><dt>Illustrator + Photoshop</dt><dd>≈ ${money(adobeAnnual * years)}</dd></div>
+          <div><dt>Garment OS gói năm</dt><dd>${money(annualTotal)}</dd></div>
+          <div><dt>Garment OS trọn đời</dt><dd>${money(lifetime.studio)}</dd></div>
+        </dl>
+        <div class="cmp-saving"><span>Tiết kiệm ${Math.round(saved / annualTotal * 100)}%</span><strong>${money(saved)}</strong></div>`;
+      get('years').append(card);
+    }
+    document.querySelector('.cmp-invest').hidden = false;
   }
   let current = [0,0,0,0], frame, visible = false;
   function render(values) {

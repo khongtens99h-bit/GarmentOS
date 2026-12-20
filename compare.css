@@ -31,6 +31,19 @@
 #compare tr>:last-child{background:color-mix(in srgb,var(--orange) 8%,transparent);border-left:1px solid var(--line)}
 .cmp-foot p{margin:0;max-width:800px;color:var(--muted);font-size:13px;line-height:1.6}
 .cmp-foot a{background:#ff821f;color:#151515;font-size:14px;font-weight:700;padding:14px 18px;border-radius:9px;white-space:nowrap}
+.cmp-invest{padding:var(--pad);border-bottom:1px solid var(--line)}
+.cmp-invest h3{margin:10px 0 22px;font-size:clamp(21px,2vw,30px);line-height:1.35;letter-spacing:-.035em}
+#cmp-once{text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:5px}
+#cmp-years{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+#cmp-years>div{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+#cmp-years h4{font-size:18px;margin:20px 20px 10px}
+#cmp-years dl{margin:0 20px 14px;font-size:14px}
+#cmp-years dl>div,.cmp-saving{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;padding:10px 0}
+#cmp-years dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+#cmp-years dl>div:last-child{border-top:1px solid var(--line);font-weight:700}
+.cmp-saving{background:#172233;color:white;padding:16px 20px;font-size:14px}
+.cmp-saving strong{font-size:clamp(22px,2vw,30px);color:#ffab69;letter-spacing:-.03em}
+@media(max-width:850px){#cmp-years{grid-template-columns:1fr}}
 @media(max-width:850px){
   .cmp-top,.cmp-foot,.cmp-stats{flex-direction:column;align-items:stretch}
   .cmp-top label{justify-content:space-between}
