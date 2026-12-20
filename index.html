@@ -13,6 +13,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   setTimeout(() => document.documentElement.classList.remove('build-boot'), 2500);
 }
 </script>
+<link rel="stylesheet" href="compare.css">
+<script defer src="compare.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Đến nội dung chính</a>
@@ -28,6 +30,36 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 <div class="metrics"><div><strong>22<span>+</span></strong><p>Công cụ tự động hóa</p></div><div><strong>70–85<span>%</span></strong><p>Mục tiêu tiết kiệm thời gian bình file*</p></div><div><strong>0.01<span>%</span></strong><p>Độ chi tiết hiển thị màu CMYK</p></div><div><strong>Native<span> + GPU</span></strong><p>Thiết kế để xử lý file hàng trăm MB</p></div></div><p class="metric-note">*Mức tham khảo theo mục tiêu sản phẩm; hiệu quả thực tế phụ thuộc file, cấu hình và quy trình của xưởng.</p>
 </section>
 <section id="ecosystem" class="container section"><div class="section-heading"><div><span class="eyebrow">01 / HỆ SINH THÁI GARMENT OS</span><h2>Từ điểm ảnh đầu tiên.<br>Đến mét vải cuối cùng.</h2></div><p>Trong Garment OS, bạn sửa ảnh bằng Pixtitch, ráp vector bằng Vectitch rồi dùng bộ công cụ GOS để bình file xuất in.</p></div><div class="workflow"><a href="#pixtitch" class="workflow-card"><div><span class="mono">01 / BITMAP</span><span class="blue-text">↗</span></div><h3><span class="product-icon blue">P</span> Pixtitch</h3><p>Xử lý ảnh họa tiết, tách nền sạch biên.<br>Chuẩn bị màu trước khi lên thiết kế.</p><span class="workflow-foot">ẢNH SẴN SÀNG <span>→</span></span></a><a href="#vectitch" class="workflow-card"><div><span class="mono">02 / VECTOR</span><span class="teal-text">↗</span></div><h3><span class="product-icon teal">V</span> Vectitch</h3><p>Ráp vector, mở file AI nặng.<br>Đồng bộ bảng màu riêng của xưởng.</p><span class="workflow-foot">THIẾT KẾ HOÀN CHỈNH <span>→</span></span></a><a href="#garment" class="workflow-card"><div><span class="mono">03 / XUẤT IN</span><span class="orange-text">↗</span></div><h3><span class="product-icon orange">G</span> Bộ công cụ GOS</h3><p>Nhảy size, ghép tên số, xếp rập và kiểm lỗi trước khi xuất in.</p><span class="workflow-foot">TỰ ĐỘNG HÓA <span>↗</span></span></a></div></section>
+<section id="compare" class="container" aria-labelledby="compare-title">
+  <div class="cmp-card">
+    <div class="cmp-top">
+      <div>
+        <span class="eyebrow">SO SÁNH QUY TRÌNH • ĐƠN ÁO ĐỘI</span>
+        <h2 id="compare-title">Cùng một ca, <span>thêm bao nhiêu đơn?</span></h2>
+      </div>
+      <label>Giả định giảm thời gian mỗi đơn
+        <select id="cmp-rate"><option value="30">30%</option><option value="40">40%</option><option value="50" selected>50%</option></select>
+      </label>
+    </div>
+    <div class="cmp-stats">
+      <div class="cmp-bars">
+        <div>Thủ công <b>120 phút</b></div><div class="cmp-track"></div>
+        <div>Garment OS <b id="cmp-time">60 phút</b></div><div class="cmp-track"><div id="cmp-fill"></div></div>
+      </div>
+      <div class="cmp-result" aria-live="polite"><strong id="cmp-extra">+4 đơn</strong><span id="cmp-count">Từ 4 lên 8 đơn trong 8 giờ</span></div>
+    </div>
+    <table aria-label="So sánh các bước chuẩn bị đơn áo đội">
+      <thead><tr><th scope="col">Công đoạn</th><th scope="col">Illustrator + Photoshop<small>Ví dụ làm thủ công</small></th><th scope="col"><img src="assets/garment-logo.png" width="22" height="22" alt="">Garment OS<small>Quy trình tự động hóa</small></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Chuẩn bị mẫu</th><td>Tách nền logo trong Photoshop rồi đặt vào file AI.</td><td>Tách nền bằng <b>Pixtitch</b>, ráp logo vào mẫu AI cũ trong <b>Vectitch</b>.</td></tr>
+        <tr><th scope="row">Nhảy size, điền tên số</th><td>Nhân bản mẫu, chỉnh từng size và nhập tên số từng người.</td><td><b>GOS Flow</b> lấy danh sách từ Excel, chọn rập, nhảy size và điền tên số theo lô.</td></tr>
+        <tr><th scope="row">Bình file in</th><td>Xoay và dịch từng mảnh rập để tận dụng khoảng trống.</td><td><b>Auto Nesting Ultra</b> tự xếp các mảnh theo khổ vật liệu, cho xem trước sơ đồ.</td></tr>
+        <tr><th scope="row">Kiểm tra và xuất</th><td>Rà từng mẫu, đối chiếu kích thước rồi xuất từng file.</td><td><b>Pre-Print QC</b> rà ảnh chưa nhúng và sai kích thước. <b>GOS Flow</b> xuất file theo thiết lập của xưởng.</td></tr>
+      </tbody>
+    </table>
+    <div class="cmp-foot"><p>Mô phỏng số đơn hoàn tất trong 480 phút với các đơn cùng độ khó, chưa tính thời gian chờ. Quy trình thủ công không dùng plugin hay script. Đây là ước tính năng suất, không phải kết quả đo tốc độ phần mềm.</p><a href="#trial">Thử trên đơn của xưởng ↗</a></div>
+  </div>
+</section>
 <section id="garment" class="container section"><div class="section-heading"><div><span class="eyebrow orange-text">02 / GARMENT OS</span><h2>Bộ tool của xưởng.<br>Quản lý ở một nơi.</h2></div><p>Garment OS (GOS) là bộ phần mềm của JAST Solution. Từ GOS, bạn có thể tải, quản lý và mở Vectitch, Pixtitch cùng các công cụ sản xuất.<br>Các tool hỗ trợ thao tác trên Illustrator và Vectitch.</p></div><div class="feature-tabs" role="tablist" aria-label="Nhóm công cụ Garment OS"><button id="feature-0" role="tab" aria-selected="true" aria-controls="feature-panel" data-feature="0">01 <span>Nhảy size & Rập</span></button><button id="feature-1" role="tab" aria-selected="false" tabindex="-1" aria-controls="feature-panel" data-feature="1">02 <span>Xếp sơ đồ & Decal</span></button><button id="feature-2" role="tab" aria-selected="false" tabindex="-1" aria-controls="feature-panel" data-feature="2">03 <span>Tên số hàng loạt</span></button><button id="feature-3" role="tab" aria-selected="false" tabindex="-1" aria-controls="feature-panel" data-feature="3">04 <span>Màu CMYK & QC</span></button></div><div id="feature-panel" class="feature-panel" role="tabpanel" aria-labelledby="feature-0" tabindex="0"></div></section>
 <section id="gos-flow" class="container section gos-flow-section" aria-labelledby="gos-flow-title"><div class="gos-flow-heading"><div><span class="eyebrow orange-text">GARMENT OS / GOS FLOW · BETA</span><h2 id="gos-flow-title">Một đơn hàng. Một luồng xử lý rõ ràng.</h2><p>GOS Flow (Auto Pipeline) kết nối các công cụ Garment OS theo thứ tự bạn thiết lập, để những bước lặp lại chạy nối tiếp và dễ kiểm tra trước khi xuất in.</p></div><a class="button secondary" href="#trial">Đăng ký trải nghiệm ↗</a></div><div class="gos-flow-layout"><div class="gos-flow-board"><div class="gos-flow-board-head"><span>QUY TRÌNH MẪU / ĐƠN ÁO ĐỘI</span><span>BETA · MINH HỌA</span></div><ol class="gos-flow-steps"><li><span>01</span><div><b>Chuẩn bị dữ liệu đơn</b><p>Rập gốc, danh sách size, tên số và logo theo mẫu xưởng.</p></div><small>INPUT</small></li><li><span>02</span><div><b>Nhảy size & ghép nội dung</b><p>Chạy các bước Size Master, AutoKit Pro và Smart Digit Replacer theo cấu hình đã chọn.</p></div><small>AUTOMATE</small></li><li><span>03</span><div><b>Xếp sơ đồ & kiểm trước in</b><p>Chuyển sang bình file, đối chiếu màu và kiểm các lỗi cần xử lý.</p></div><small>REVIEW</small></li><li><span>04</span><div><b>Xuất file theo đơn</b><p>Tách file theo size hoặc công đoạn để bàn giao cho bước sản xuất.</p></div><small>OUTPUT</small></li></ol></div><aside class="gos-flow-aside"><span class="gos-flow-aside-label">VÌ SAO XƯỞNG CẦN GOS FLOW?</span><h3>Ít thao tác lặp.<br>Rõ điểm cần kiểm.</h3><ul><li><b>Thiết lập một lần</b><span>Lưu thứ tự công cụ phù hợp với quy trình của xưởng.</span></li><li><b>Chạy theo dây chuyền</b><span>Giảm thao tác chuyển qua lại giữa các bước thủ công.</span></li><li><b>Kiểm trước khi xuất</b><span>Giữ bước rà soát để phát hiện dữ liệu thiếu hoặc file cần chỉnh.</span></li></ul><p>GOS Flow hiện có nhãn Beta trong danh mục công cụ. Quy trình và tính khả dụng sẽ được xác nhận khi hướng dẫn dùng thử.</p></aside></div></section>
 <section id="tool-library" class="container section">
