@@ -21,6 +21,11 @@
 #compare thead th{font-size:16px}
 #compare thead th:first-child{width:23%}
 #compare small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+#compare .cmp-cost strong,#compare .cmp-minutes{display:block;color:var(--text);font-size:clamp(16px,1.4vw,21px);letter-spacing:-.025em;margin-bottom:4px;font-variant-numeric:tabular-nums}
+#compare .cmp-cost small{margin-top:8px}
+#compare .cmp-cost a{text-decoration:underline;text-underline-offset:3px;color:var(--text);font-weight:600}
+#compare td:last-child .cmp-minutes:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:7px;vertical-align:middle}
+#compare tfoot td{font-weight:700;color:var(--text)}
 #compare img{vertical-align:middle;margin-right:8px}
 #compare td:nth-child(2){color:var(--muted)}
 #compare tr>:last-child{background:color-mix(in srgb,var(--orange) 8%,transparent);border-left:1px solid var(--line)}
@@ -31,10 +36,10 @@
   .cmp-top label{justify-content:space-between}
   .cmp-bars{width:100%}
   .cmp-foot a{text-align:center}
-  #compare :is(table,thead,tbody){display:block;min-width:0}
+  #compare :is(table,thead,tbody,tfoot){display:block;min-width:0}
   #compare tr{display:grid;grid-template-columns:1fr 1fr}
   #compare thead th:first-child{display:none}
-  #compare tbody th{grid-column:1/-1;background:var(--bg)}
+  #compare :is(tbody,tfoot) th{grid-column:1/-1;background:var(--bg)}
   #compare :is(td,th){padding:12px;font-size:13px;border-bottom:0}
   #compare small{font-size:12px}
   #compare img{width:16px;height:16px;margin-right:4px}

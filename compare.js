@@ -4,7 +4,26 @@
   const get = name => document.getElementById('cmp-' + name);
   const panel = document.querySelector('#compare .cmp-stats');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const baseline = 120, shift = 480, before = shift / baseline;
+  // Illustrative minutes for the four stages of one team order.
+  const stages = [20,40,40,20];
+  const baseline = stages.reduce((a,b)=>a+b,0), shift = 480, before = shift / baseline;
+  const rows = document.querySelectorAll('#compare tbody tr:not(.cmp-cost)');
+  const times = stages.map((minutes,i) => {
+    const labels = [1,2].map(column => {
+      const label = document.createElement('strong');
+      label.className = 'cmp-minutes';
+      rows[i].cells[column].prepend(label);
+      return label;
+    });
+    labels[0].textContent = minutes + ' phút';
+    return labels[1];
+  });
+  if (window.SITE_CONFIG?.prices) {
+    const price = term => window.SITE_CONFIG.prices[term].studio.toLocaleString('vi-VN') + ' ₫';
+    get('year').textContent = price('yearly');
+    get('month').textContent = price('monthly');
+    get('life').textContent = price('lifetime') + '/máy';
+  }
   let current = [0,0,0,0], frame, visible = false;
   function render(values) {
     current = values;
@@ -18,7 +37,12 @@
   }
   function update(entering = false) {
     cancelAnimationFrame(frame);
-    const minutes = Math.round(baseline * (1 - Number(rate.value) / 100));
+    const minutes = stages.reduce((sum,original,i) => {
+      const time = Math.round(original * (1 - Number(rate.value) / 100));
+      times[i].textContent = time + ' phút';
+      return sum + time;
+    },0);
+    get('total').textContent = minutes + ' phút/đơn';
     const orders = Math.floor(shift / minutes);
     const target = [baseline, minutes, baseline - minutes, orders - before];
     const from = entering ? [0,0,0,0] : current;
