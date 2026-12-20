@@ -43,10 +43,11 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     </div>
     <div class="cmp-stats">
       <div class="cmp-bars">
-        <div>Thủ công <b>120 phút</b></div><div class="cmp-track"></div>
-        <div>Garment OS <b id="cmp-time">60 phút</b></div><div class="cmp-track"><div id="cmp-fill"></div></div>
+        <div>Thủ công <b id="cmp-base">120 phút/đơn</b></div><div class="cmp-track"><div id="cmp-manual"></div></div>
+        <div>Garment OS <b id="cmp-time">60 phút/đơn</b></div><div class="cmp-track"><div id="cmp-fill"></div></div>
+        <p id="cmp-saved">Tiết kiệm 60 phút mỗi đơn</p>
       </div>
-      <div class="cmp-result" aria-live="polite"><strong id="cmp-extra">+4 đơn</strong><span id="cmp-count">Từ 4 lên 8 đơn trong 8 giờ</span></div>
+      <div class="cmp-result"><strong id="cmp-extra">+4 đơn</strong><span id="cmp-count" aria-live="polite">Từ 4 lên 8 đơn trong 8 giờ</span></div>
     </div>
     <table aria-label="So sánh các bước chuẩn bị đơn áo đội">
       <thead><tr><th scope="col">Công đoạn</th><th scope="col">Illustrator + Photoshop<small>Ví dụ làm thủ công</small></th><th scope="col"><img src="assets/garment-logo.png" width="22" height="22" alt="">Garment OS<small>Quy trình tự động hóa</small></th></tr></thead>

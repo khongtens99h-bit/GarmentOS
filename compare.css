@@ -9,9 +9,11 @@
 .cmp-stats{margin:0 var(--pad) var(--pad);padding:24px var(--pad);border-radius:14px;color:#fff;background:radial-gradient(ellipse at right bottom,#45312a,transparent 55%),#151e2c}
 .cmp-bars{width:60%;font-size:14px;font-variant-numeric:tabular-nums}
 .cmp-track{background:#354254;border-radius:6px;height:8px;margin-top:8px}
-.cmp-bars>div:nth-child(2){background:#92a2b7;margin-bottom:20px}
-#cmp-fill{width:50%;height:100%;background:linear-gradient(90deg,#ff7315,#ffb563);border-radius:inherit}
-@media(prefers-reduced-motion:no-preference){#cmp-fill{transition:width .4s ease}}
+.cmp-bars>div:nth-child(2){margin-bottom:20px}
+.cmp-track>div{height:100%;border-radius:inherit;transform-origin:left}
+#cmp-manual{width:100%;background:#92a2b7}
+#cmp-fill{width:100%;transform:scaleX(.5);background:linear-gradient(90deg,#ff7315,#ffb563)}
+#cmp-saved{margin:14px 0 0;color:#ffb573;font-size:14px;font-weight:600}
 .cmp-result{flex:1;text-align:center;font-size:14px}
 .cmp-result strong{display:block;color:#ff9b51;font-size:clamp(34px,4vw,58px);letter-spacing:-.05em;line-height:1.15;margin-bottom:6px}
 #compare table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px;text-align:left;line-height:1.6}
